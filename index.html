@@ -10,41 +10,16 @@
     body { background: #f1f5f9; color: #0f172a; padding-bottom: 50px; }
     header {
       background: linear-gradient(135deg, #0f172a, #1e3a8a);
-      color: #fff;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+      color: #fff; padding: 14px 16px; display: flex; justify-content: space-between;
+      align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.18);
     }
     header h1 { font-size: 18px; font-weight: 800; }
     header small { display: block; font-size: 11px; color: #cbd5e1; margin-top: 2px; }
-    .mode-btn {
-      background: #f59e0b;
-      color: #111;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 99px;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
+    .mode-btn { background: #f59e0b; color: #111; border: none; padding: 8px 12px; border-radius: 99px; font-weight: 700; font-size: 12px; cursor: pointer; }
     .mode-btn.admin { background: #22c55e; color: #fff; }
     .container { max-width: 960px; margin: 14px auto; padding: 0 12px; }
     .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; }
-    .tab {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      padding: 8px 14px;
-      border-radius: 99px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .tab { background: #fff; border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .tab.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .card { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
@@ -62,44 +37,30 @@
     .badge { padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-block; }
     .badge.paid { background: #dcfce7; color: #166534; }
     .badge.pending { background: #fee2e2; color: #991b1b; }
-    .btn {
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: none;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      margin: 2px 3px 2px 0;
-    }
+    .btn { padding: 6px 10px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; margin: 2px 3px 2px 0; }
     .btn-primary { background: #1e3a8a; color: #fff; }
     .btn-edit { background: #f59e0b; color: #111; }
     .btn-del { background: #dc2626; color: #fff; }
     .btn-wa { background: #22c55e; color: #fff; }
     .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 13px;
-      background: #fff;
-    }
-    .notice-item {
-      border-left: 4px solid #1e3a8a;
-      background: #f8fafc;
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-    }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff; }
+    .notice-item { border-left: 4px solid #1e3a8a; background: #f8fafc; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; }
     .notice-item h4 { font-size: 14px; color: #0f172a; }
     .notice-item p { font-size: 13px; color: #334155; margin: 4px 0; white-space: pre-wrap; }
     .notice-item small { color: #64748b; font-size: 11px; }
-    .hide { display: none; }
+    .hide { display: none !important; }
     .admin-only { display: none; }
     body.is-admin .admin-only { display: inline-block; }
     .admin-block { display: none; }
     body.is-admin .admin-block { display: block; }
     .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+    /* In-App PIN Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: flex; justify-content: center; align-items: center; z-index: 999; padding: 16px; }
+    .modal { background: #fff; padding: 20px; border-radius: 16px; width: 100%; max-width: 320px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+    .modal h3 { margin-bottom: 8px; color: #1e3a8a; }
+    .modal p { font-size: 12px; color: #64748b; margin-bottom: 12px; }
+    .modal input { text-align: center; font-size: 18px; letter-spacing: 6px; margin-bottom: 12px; }
+    .pin-err { color: #dc2626; font-size: 12px; margin-bottom: 8px; }
   </style>
 </head>
 <body>
@@ -108,18 +69,17 @@
       <h1>🏢 NBR Enclave</h1>
       <small>Boduppal • 16 Flats Maintenance Manager</small>
     </div>
-    <button type="button" class="mode-btn" id="modeBtn" onclick="toggleMode()">🔒 Resident View</button>
+    <button type="button" class="mode-btn" id="modeBtn">🔒 Resident View</button>
   </header>
 
   <div class="container">
     <div class="tabs">
-      <button type="button" class="tab active" onclick="showTab('dashboard', this)">📊 Dashboard</button>
-      <button type="button" class="tab" onclick="showTab('flats', this)">🏠 Flats & Payments</button>
-      <button type="button" class="tab" onclick="showTab('expenses', this)">💸 Expenses</button>
-      <button type="button" class="tab" onclick="showTab('notices', this)">📢 Notices</button>
+      <button type="button" class="tab active" data-tab="dashboard">📊 Dashboard</button>
+      <button type="button" class="tab" data-tab="flats">🏠 Flats & Payments</button>
+      <button type="button" class="tab" data-tab="expenses">💸 Expenses</button>
+      <button type="button" class="tab" data-tab="notices">📢 Notices</button>
     </div>
 
-    <!-- DASHBOARD -->
     <div id="tab-dashboard">
       <div class="cards">
         <div class="card green"><div class="label">Total Income</div><div class="val" id="sumIncome">₹0</div></div>
@@ -129,22 +89,16 @@
       </div>
 
       <div class="charts-grid">
-        <div class="panel">
-          <h2>Paid vs Pending Flats</h2>
-          <canvas id="pendingChart"></canvas>
-        </div>
-        <div class="panel">
-          <h2>Income vs Expenditure</h2>
-          <canvas id="financeChart"></canvas>
-        </div>
+        <div class="panel"><h2>Paid vs Pending Flats</h2><canvas id="pendingChart"></canvas></div>
+        <div class="panel"><h2>Income vs Expenditure</h2><canvas id="financeChart"></canvas></div>
       </div>
 
       <div class="panel">
         <h2>
           Quick Actions
           <span class="toolbar">
-            <button type="button" class="btn btn-primary" onclick="exportCSV()">📥 Export CSV</button>
-            <button type="button" class="btn btn-edit" onclick="window.print()">🖨️ Print</button>
+            <button type="button" class="btn btn-primary" id="exportCsvBtn">📥 Export CSV</button>
+            <button type="button" class="btn btn-edit" id="printBtn">🖨️ Print</button>
           </span>
         </h2>
         <p style="font-size:12px; color:#475569; line-height:1.5;">
@@ -153,7 +107,6 @@
       </div>
     </div>
 
-    <!-- FLATS & PAYMENTS -->
     <div id="tab-flats" class="hide">
       <div class="panel admin-block">
         <h2>Add / Edit Flat Payment (Admin & President)</h2>
@@ -168,29 +121,18 @@
           <input type="date" id="fDate" />
           <input type="text" id="fNote" placeholder="Mode / Note (UPI, Cash)" />
         </div>
-        <button type="button" class="btn btn-primary" onclick="saveFlat()">💾 Save Flat Details</button>
-        <button type="button" class="btn btn-edit" onclick="resetFlatForm()">Clear</button>
+        <button type="button" class="btn btn-primary" id="saveFlatBtn">💾 Save Flat Details</button>
+        <button type="button" class="btn btn-edit" id="clearFlatBtn">Clear</button>
       </div>
-
       <div class="panel">
         <h2>16 Flats Status (G1–G4, 101–104, 201–204, 301–304)</h2>
         <table>
-          <thead>
-            <tr>
-              <th>Flat</th>
-              <th>Name</th>
-              <th>Amount</th>
-              <th>Status</th>
-              <th>Date / Note</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Flat</th><th>Name</th><th>Amount</th><th>Status</th><th>Date / Note</th><th>Actions</th></tr></thead>
           <tbody id="flatsTable"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- EXPENSES -->
     <div id="tab-expenses" class="hide">
       <div class="panel admin-block">
         <h2>Add / Edit Expense</h2>
@@ -208,28 +150,18 @@
           <input type="text" id="eDesc" placeholder="Description" />
           <input type="number" id="eAmount" placeholder="Amount (₹)" />
         </div>
-        <button type="button" class="btn btn-primary" onclick="saveExpense()">💾 Save Expense</button>
-        <button type="button" class="btn btn-edit" onclick="resetExpenseForm()">Clear</button>
+        <button type="button" class="btn btn-primary" id="saveExpBtn">💾 Save Expense</button>
+        <button type="button" class="btn btn-edit" id="clearExpBtn">Clear</button>
       </div>
-
       <div class="panel">
         <h2>Expenditure Ledger</h2>
         <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Category</th>
-              <th>Description</th>
-              <th>Amount</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Actions</th></tr></thead>
           <tbody id="expensesTable"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- NOTICES -->
     <div id="tab-notices" class="hide">
       <div class="panel admin-block">
         <h2>Post / Edit Notice</h2>
