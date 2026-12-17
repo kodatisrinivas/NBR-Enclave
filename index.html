@@ -7,21 +7,21 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: #f1f5f9; color: #0f172a; padding-bottom: 40px; }
+    body { background: #f1f5f9; color: #0f172a; padding-bottom: 50px; }
     header {
       background: linear-gradient(135deg, #0f172a, #1e3a8a);
       color: #fff;
-      padding: 16px;
+      padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
     }
     header h1 { font-size: 18px; font-weight: 800; }
-    header small { display: block; font-size: 11px; color: #cbd5e1; }
+    header small { display: block; font-size: 11px; color: #cbd5e1; margin-top: 2px; }
     .mode-btn {
       background: #f59e0b;
       color: #111;
@@ -33,7 +33,7 @@
       cursor: pointer;
     }
     .mode-btn.admin { background: #22c55e; color: #fff; }
-    .container { max-width: 960px; margin: 16px auto; padding: 0 12px; }
+    .container { max-width: 960px; margin: 14px auto; padding: 0 12px; }
     .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; }
     .tab {
       background: #fff;
@@ -46,20 +46,20 @@
       white-space: nowrap;
     }
     .tab.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .card { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
     .card .label { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; }
     .card .val { font-size: 20px; font-weight: 800; margin-top: 4px; color: #0f172a; }
     .card.green .val { color: #16a34a; }
     .card.red .val { color: #dc2626; }
     .card.blue .val { color: #1d4ed8; }
-    .panel { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-    .panel h2 { font-size: 15px; margin-bottom: 10px; color: #1e3a8a; display: flex; justify-content: space-between; align-items: center; }
+    .panel { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); overflow-x: auto; }
+    .panel h2 { font-size: 15px; margin-bottom: 10px; color: #1e3a8a; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+    th, td { padding: 9px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
     th { background: #f8fafc; font-size: 11px; text-transform: uppercase; color: #475569; }
-    .badge { padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .badge { padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-block; }
     .badge.paid { background: #dcfce7; color: #166534; }
     .badge.pending { background: #fee2e2; color: #991b1b; }
     .btn {
@@ -69,11 +69,12 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      margin-right: 4px;
+      margin: 2px 3px 2px 0;
     }
     .btn-primary { background: #1e3a8a; color: #fff; }
     .btn-edit { background: #f59e0b; color: #111; }
     .btn-del { background: #dc2626; color: #fff; }
+    .btn-wa { background: #22c55e; color: #fff; }
     .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
     input, select, textarea {
       width: 100%;
@@ -81,6 +82,7 @@
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 13px;
+      background: #fff;
     }
     .notice-item {
       border-left: 4px solid #1e3a8a;
@@ -90,30 +92,31 @@
       margin-bottom: 8px;
     }
     .notice-item h4 { font-size: 14px; color: #0f172a; }
-    .notice-item p { font-size: 13px; color: #334155; margin: 4px 0; }
+    .notice-item p { font-size: 13px; color: #334155; margin: 4px 0; white-space: pre-wrap; }
     .notice-item small { color: #64748b; font-size: 11px; }
     .hide { display: none; }
     .admin-only { display: none; }
     body.is-admin .admin-only { display: inline-block; }
-    body.is-admin .admin-block { display: block !important; }
     .admin-block { display: none; }
+    body.is-admin .admin-block { display: block; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1>🏢 NBR Enclave</h1>
-      <small>Boduppal • 16 Flats Maintenance Portal</small>
+      <small>Boduppal • 16 Flats Maintenance Manager</small>
     </div>
-    <button class="mode-btn" id="modeBtn" onclick="toggleMode()">🔒 Resident View</button>
+    <button type="button" class="mode-btn" id="modeBtn" onclick="toggleMode()">🔒 Resident View</button>
   </header>
 
   <div class="container">
     <div class="tabs">
-      <button class="tab active" onclick="showTab('dashboard', this)">📊 Dashboard</button>
-      <button class="tab" onclick="showTab('flats', this)">🏠 Flats & Payments</button>
-      <button class="tab" onclick="showTab('expenses', this)">💸 Expenses</button>
-      <button class="tab" onclick="showTab('notices', this)">📢 Notices</button>
+      <button type="button" class="tab active" onclick="showTab('dashboard', this)">📊 Dashboard</button>
+      <button type="button" class="tab" onclick="showTab('flats', this)">🏠 Flats & Payments</button>
+      <button type="button" class="tab" onclick="showTab('expenses', this)">💸 Expenses</button>
+      <button type="button" class="tab" onclick="showTab('notices', this)">📢 Notices</button>
     </div>
 
     <!-- DASHBOARD -->
@@ -124,6 +127,7 @@
         <div class="card blue"><div class="label">Balance</div><div class="val" id="sumBalance">₹0</div></div>
         <div class="card"><div class="label">Paid / Pending</div><div class="val" id="sumStatus">0 / 16</div></div>
       </div>
+
       <div class="charts-grid">
         <div class="panel">
           <h2>Paid vs Pending Flats</h2>
@@ -134,14 +138,105 @@
           <canvas id="financeChart"></canvas>
         </div>
       </div>
+
+      <div class="panel">
+        <h2>
+          Quick Actions
+          <span class="toolbar">
+            <button type="button" class="btn btn-primary" onclick="exportCSV()">📥 Export CSV</button>
+            <button type="button" class="btn btn-edit" onclick="window.print()">🖨️ Print</button>
+          </span>
+        </h2>
+        <p style="font-size:12px; color:#475569; line-height:1.5;">
+          అన్ని వివరాలు మీ ఫోన్‌లోని localStorage లో సురక్షితంగా సేవ్ అవుతాయి. పైన <b>🔒 Resident View</b> నొక్కి PIN <b>1234</b> ఎంటర్ చేస్తే <b>Admin/President Mode</b> ఓపెన్ అవుతుంది.
+        </p>
+      </div>
     </div>
 
     <!-- FLATS & PAYMENTS -->
     <div id="tab-flats" class="hide">
       <div class="panel admin-block">
-        <h2>Edit Flat / Update Payment (Admin & President)</h2>
+        <h2>Add / Edit Flat Payment (Admin & President)</h2>
         <div class="form-row">
           <select id="fFlat"></select>
           <input type="text" id="fName" placeholder="Resident Name" />
           <input type="number" id="fAmount" placeholder="Amount (₹)" />
-          <select
+          <select id="fStatus">
+            <option value="Pending">Pending</option>
+            <option value="Paid">Paid</option>
+          </select>
+          <input type="date" id="fDate" />
+          <input type="text" id="fNote" placeholder="Mode / Note (UPI, Cash)" />
+        </div>
+        <button type="button" class="btn btn-primary" onclick="saveFlat()">💾 Save Flat Details</button>
+        <button type="button" class="btn btn-edit" onclick="resetFlatForm()">Clear</button>
+      </div>
+
+      <div class="panel">
+        <h2>16 Flats Status (G1–G4, 101–104, 201–204, 301–304)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Flat</th>
+              <th>Name</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Date / Note</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="flatsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EXPENSES -->
+    <div id="tab-expenses" class="hide">
+      <div class="panel admin-block">
+        <h2>Add / Edit Expense</h2>
+        <input type="hidden" id="expEditId" />
+        <div class="form-row">
+          <input type="date" id="eDate" />
+          <select id="eCat">
+            <option>Water / Motor</option>
+            <option>Electricity</option>
+            <option>Watchman / Sweeper</option>
+            <option>Repairs</option>
+            <option>Lift / Generator</option>
+            <option>Other</option>
+          </select>
+          <input type="text" id="eDesc" placeholder="Description" />
+          <input type="number" id="eAmount" placeholder="Amount (₹)" />
+        </div>
+        <button type="button" class="btn btn-primary" onclick="saveExpense()">💾 Save Expense</button>
+        <button type="button" class="btn btn-edit" onclick="resetExpenseForm()">Clear</button>
+      </div>
+
+      <div class="panel">
+        <h2>Expenditure Ledger</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Amount</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="expensesTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- NOTICES -->
+    <div id="tab-notices" class="hide">
+      <div class="panel admin-block">
+        <h2>Post / Edit Notice</h2>
+        <input type="hidden" id="noticeEditId" />
+        <div class="form-row">
+          <input type="text" id="nTitle" placeholder="Notice Title" />
+          <input type="date" id="nDate" />
+        </div>
+        <textarea id="nBody" rows="3" placeholder="Notice details..."></textarea>
+        <div style
