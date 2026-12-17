@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NBR Enclave - Maintenance Manager</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; padding-bottom: 40px; }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #fff;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    header h1 { font-size: 18px; font-weight: 800; }
+    header small { display: block; font-size: 11px; color: #cbd5e1; }
+    .mode-btn {
+      background: #f59e0b;
+      color: #111;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .mode-btn.admin { background: #22c55e; color: #fff; }
+    .container { max-width: 960px; margin: 16px auto; padding: 0 12px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; }
+    .tab {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .card { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .card .label { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; }
+    .card .val { font-size: 20px; font-weight: 800; margin-top: 4px; color: #0f172a; }
+    .card.green .val { color: #16a34a; }
+    .card.red .val { color: #dc2626; }
+    .card.blue .val { color: #1d4ed8; }
+    .panel { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .panel h2 { font-size: 15px; margin-bottom: 10px; color: #1e3a8a; display: flex; justify-content: space-between; align-items: center; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-size: 11px; text-transform: uppercase; color: #475569; }
+    .badge { padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .badge.paid { background: #dcfce7; color: #166534; }
+    .badge.pending { background: #fee2e2; color: #991b1b; }
+    .btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+    .btn-primary { background: #1e3a8a; color: #fff; }
+    .btn-edit { background: #f59e0b; color: #111; }
+    .btn-del { background: #dc2626; color: #fff; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .notice-item {
+      border-left: 4px solid #1e3a8a;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    .notice-item h4 { font-size: 14px; color: #0f172a; }
+    .notice-item p { font-size: 13px; color: #334155; margin: 4px 0; }
+    .notice-item small { color: #64748b; font-size: 11px; }
+    .hide { display: none; }
+    .admin-only { display: none; }
+    body.is-admin .admin-only { display: inline-block; }
+    body.is-admin .admin-block { display: block !important; }
+    .admin-block { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🏢 NBR Enclave</h1>
+      <small>Boduppal • 16 Flats Maintenance Portal</small>
+    </div>
+    <button class="mode-btn" id="modeBtn" onclick="toggleMode()">🔒 Resident View</button>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('dashboard', this)">📊 Dashboard</button>
+      <button class="tab" onclick="showTab('flats', this)">🏠 Flats & Payments</button>
+      <button class="tab" onclick="showTab('expenses', this)">💸 Expenses</button>
+      <button class="tab" onclick="showTab('notices', this)">📢 Notices</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard">
+      <div class="cards">
+        <div class="card green"><div class="label">Total Income</div><div class="val" id="sumIncome">₹0</div></div>
+        <div class="card red"><div class="label">Total Expenses</div><div class="val" id="sumExpense">₹0</div></div>
+        <div class="card blue"><div class="label">Balance</div><div class="val" id="sumBalance">₹0</div></div>
+        <div class="card"><div class="label">Paid / Pending</div><div class="val" id="sumStatus">0 / 16</div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="panel">
+          <h2>Paid vs Pending Flats</h2>
+          <canvas id="pendingChart"></canvas>
+        </div>
+        <div class="panel">
+          <h2>Income vs Expenditure</h2>
+          <canvas id="financeChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLATS & PAYMENTS -->
+    <div id="tab-flats" class="hide">
+      <div class="panel admin-block">
+        <h2>Edit Flat / Update Payment (Admin & President)</h2>
+        <div class="form-row">
+          <select id="fFlat"></select>
+          <input type="text" id="fName" placeholder="Resident Name" />
+          <input type="number" id="fAmount" placeholder="Amount (₹)" />
+          <select
