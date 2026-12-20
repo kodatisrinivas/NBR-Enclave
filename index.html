@@ -2,822 +2,349 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NBR Enclave — Maintenance Manager</title>
-  <!-- Chart.js for live visual charts -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NBR Enclave Maintenance</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    body { background: #f1f5f9; color: #0f172a; padding-bottom: 50px; min-height: 100vh; }
-
-    /* Header */
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 720px; margin: 0 auto; }
     header {
-      background: linear-gradient(135deg, #0f172a, #1e3a8a);
-      color: #fff;
-      padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-badge {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: linear-gradient(135deg, #fbbf24, #d97706);
-      color: #0f172a; font-weight: 900; font-size: 14px;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    header h1 { font-size: 17px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    header small { display: block; font-size: 11px; color: #cbd5e1; }
-    .mode-btn {
-      background: #fbbf24;
-      color: #0f172a;
-      border: none;
-      padding: 9px 14px;
-      border-radius: 99px;
-      font-weight: 800;
-      font-size: 12px;
+    header h1 { font-size: 1.25rem; color: var(--accent); }
+    header p { font-size: 0.78rem; color: var(--muted); }
+    .admin-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(251, 191, 36, 0.35);
-      transition: transform 0.1s ease, background 0.2s ease;
-      flex-shrink: 0;
     }
-    .mode-btn:active { transform: scale(0.96); }
-    .mode-btn.admin { background: #22c55e; color: #ffffff; box-shadow: 0 2px 8px rgba(34, 197, 94, 0.35); }
-
-    /* Container & Tabs */
-    .container { max-width: 1000px; margin: 16px auto; padding: 0 12px; }
-    .status-banner {
-      background: #e2e8f0; color: #334155; font-size: 12px; font-weight: 600;
-      text-align: center; padding: 7px 12px; border-radius: 10px; margin-bottom: 14px;
+    .admin-btn.active { background: var(--amber); color: #0f172a; border-color: var(--amber); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
     }
-    body.is-admin .status-banner { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-
-    .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab {
-      background: #fff; border: 1px solid #cbd5e1; color: #334155;
-      padding: 10px 16px; border-radius: 99px; font-size: 13px; font-weight: 700;
-      cursor: pointer; white-space: nowrap; transition: all 0.2s ease;
+    .card h2 { font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
     }
-    .tab.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; box-shadow: 0 4px 10px rgba(30, 58, 138, 0.25); }
-
-    /* KPI Cards */
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .card { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
-    .card .label { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
-    .card .val { font-size: 22px; font-weight: 900; margin-top: 6px; color: #0f172a; }
-    .card.green .val { color: #16a34a; }
-    .card.red .val { color: #dc2626; }
-    .card.blue .val { color: #1d4ed8; }
-
-    /* Panels & Charts */
-    .panel { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
-    .panel h2 { font-size: 15px; font-weight: 800; margin-bottom: 12px; color: #1e3a8a; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-    .chart-wrap { position: relative; height: 250px; width: 100%; display: flex; align-items: center; justify-content: center; }
-
-    /* Table */
-    .table-wrap { overflow-x: auto; width: 100%; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
-    th { background: #f8fafc; font-size: 11px; text-transform: uppercase; color: #475569; font-weight: 700; }
-    tr:hover td { background: #f8fafc; }
-
-    /* Badges & Buttons */
-    .badge { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-block; }
-    .badge.paid { background: #dcfce7; color: #166534; }
-    .badge.pending { background: #fee2e2; color: #991b1b; }
-    .btn {
-      padding: 7px 12px; border-radius: 8px; border: none;
-      font-size: 12px; font-weight: 700; cursor: pointer; margin: 2px 4px 2px 0;
-      transition: opacity 0.15s ease;
+    .stat-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 6px;
     }
-    .btn:active { opacity: 0.8; }
-    .btn-primary { background: #1e3a8a; color: #fff; }
-    .btn-edit { background: #f59e0b; color: #111827; }
-    .btn-del { background: #dc2626; color: #fff; }
-    .btn-wa { background: #16a34a; color: #fff; }
-    .btn-slate { background: #e2e8f0; color: #1e293b; }
-
-    /* Forms */
-    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    input, select, textarea {
-      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1;
-      border-radius: 10px; font-size: 13px; background: #fff; color: #0f172a;
-    }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: #1e3a8a; box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12); }
-
-    /* Notices */
+    .stat-box span { display: block; font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
+    .stat-box strong { font-size: 0.95rem; }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-amber { color: var(--amber); }
     .notice-item {
-      border-left: 4px solid #1e3a8a; background: #f8fafc;
-      padding: 12px 14px; border-radius: 10px; margin-bottom: 10px; border-top: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;
+      background: #0f172a;
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
     }
-    .notice-item h4 { font-size: 14px; font-weight: 800; color: #0f172a; }
-    .notice-item p { font-size: 13px; color: #334155; margin: 6px 0; white-space: pre-wrap; line-height: 1.5; }
-    .notice-item small { color: #64748b; font-size: 11px; font-weight: 600; }
-
-    /* Visibility Helpers */
-    .hide { display: none !important; }
-    .admin-only { display: none; }
-    body.is-admin .admin-only { display: inline-block; }
-    .admin-block { display: none; }
-    body.is-admin .admin-block { display: block; }
-    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    /* In-App Modal */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(4px); display: flex; justify-content: center;
-      align-items: center; z-index: 999; padding: 16px;
+    .notice-date { font-size: 0.7rem; color: var(--muted); display: block; margin-top: 2px; }
+    .flat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
     }
-    .modal {
-      background: #fff; padding: 22px; border-radius: 18px; width: 100%;
-      max-width: 340px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    .flat-tile {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 4px;
+      text-align: center;
+      cursor: pointer;
     }
-    .modal h3 { margin-bottom: 6px; color: #1e3a8a; font-size: 18px; font-weight: 800; }
-    .modal p { font-size: 12px; color: #64748b; margin-bottom: 14px; line-height: 1.4; }
-    .modal input { text-align: center; font-size: 20px; font-weight: 800; letter-spacing: 6px; margin-bottom: 10px; }
-    .pin-err { color: #dc2626; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
-
-    /* Toast */
-    .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px;
-      font-size: 12px; font-weight: 700; z-index: 1000;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25); border: 1px solid #fbbf24;
-      white-space: nowrap;
+    .flat-tile.paid { border-color: var(--green); background: rgba(34,197,94,0.12); }
+    .flat-tile.pending { border-color: var(--red); background: rgba(239,68,68,0.12); }
+    .flat-num { font-weight: 700; font-size: 0.95rem; }
+    .flat-status { font-size: 0.7rem; margin-top: 2px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
     }
-
-    @media print {
-      header, .tabs, .status-banner, .no-print, .admin-block, .toast { display: none !important; }
-      body { background: #fff; padding: 0; }
-      .panel, .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button.action-btn {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .admin-only { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .is-admin .admin-only { display: block; }
+    .ledger-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      padding: 6px 0;
+      border-bottom: 1px solid #1e293b;
+    }
+    #loadingBar {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: none;
     }
   </style>
 </head>
 <body>
 
   <header>
-    <div class="brand">
-      <div class="brand-badge">NBR</div>
-      <div>
-        <h1>NBR Enclave</h1>
-        <small>Boduppal • 16 Flats Maintenance Manager</small>
-      </div>
+    <div>
+      <h1>NBR Enclave</h1>
+      <p>Boduppal, Hyderabad • 16 Flats Association</p>
     </div>
-    <button type="button" class="mode-btn" id="modeBtn">Resident View</button>
+    <button type="button" id="adminToggleBtn" class="admin-btn" onclick="toggleAdmin()">Admin Login</button>
   </header>
 
-  <div class="container">
-    <div class="status-banner" id="statusBanner">
-      Read-Only Resident View • Click <b>Resident View</b> (top right) and enter PIN <b>1234</b> to unlock Admin Mode.
-    </div>
+  <div id="loadingBar">Syncing with Google Sheet...</div>
 
-    <div class="tabs no-print">
-      <button type="button" class="tab active" data-tab="dashboard">Dashboard</button>
-      <button type="button" class="tab" data-tab="flats">Flats & Payments</button>
-      <button type="button" class="tab" data-tab="expenses">Expenses</button>
-      <button type="button" class="tab" data-tab="notices">Notices</button>
-    </div>
-
-    <!-- DASHBOARD TAB -->
-    <div id="tab-dashboard">
-      <div class="cards">
-        <div class="card green"><div class="label">Total Income</div><div class="val" id="sumIncome">₹0</div></div>
-        <div class="card red"><div class="label">Total Expenses</div><div class="val" id="sumExpense">₹0</div></div>
-        <div class="card blue"><div class="label">Balance</div><div class="val" id="sumBalance">₹0</div></div>
-        <div class="card"><div class="label">Paid / Pending</div><div class="val" id="sumStatus">0 / 16</div></div>
+  <!-- Financial Summary -->
+  <div class="card">
+    <h2>Monthly Summary</h2>
+    <div class="summary-grid">
+      <div class="stat-box">
+        <span>Total Income</span>
+        <strong id="totalIncome" class="text-green">₹0</strong>
       </div>
-
-      <div class="charts-grid">
-        <div class="panel">
-          <h2>Paid vs Pending Flats</h2>
-          <div class="chart-wrap"><canvas id="pendingChart"></canvas></div>
-        </div>
-        <div class="panel">
-          <h2>Income vs Expenses vs Balance</h2>
-          <div class="chart-wrap"><canvas id="financeChart"></canvas></div>
-        </div>
+      <div class="stat-box">
+        <span>Expenditure</span>
+        <strong id="totalExpense" class="text-red">₹0</strong>
       </div>
-
-      <div class="panel no-print">
-        <h2>
-          Quick Actions
-          <span class="toolbar">
-            <button type="button" class="btn btn-primary" id="exportCsvBtn">Export CSV</button>
-            <button type="button" class="btn btn-edit" id="printBtn">Print Report</button>
-          </span>
-        </h2>
-        <p style="font-size:12px; color:#475569; line-height:1.5;">
-          All data is stored privately on your device inside <b>localStorage</b>. Switch to <b>Admin Mode</b> (PIN: <b>1234</b>) to add, edit, or delete resident names, payments, expenses, and notices.
-        </p>
-      </div>
-    </div>
-
-    <!-- FLATS & PAYMENTS TAB -->
-    <div id="tab-flats" class="hide">
-      <div class="panel admin-block">
-        <h2>Add / Edit Flat Payment (Admin & President)</h2>
-        <div class="form-row">
-          <select id="fFlat"></select>
-          <input type="text" id="fName" placeholder="Resident Name" />
-          <input type="number" id="fAmount" placeholder="Amount (₹)" min="0" />
-          <select id="fStatus">
-            <option value="Pending">Pending</option>
-            <option value="Paid">Paid</option>
-          </select>
-          <input type="date" id="fDate" />
-          <input type="text" id="fNote" placeholder="Mode / Note (UPI, Cash, Ref)" />
-        </div>
-        <button type="button" class="btn btn-primary" id="saveFlatBtn">Save Flat Details</button>
-        <button type="button" class="btn btn-slate" id="clearFlatBtn">Clear</button>
-      </div>
-
-      <div class="panel">
-        <h2>16 Flats Status (G1–G4, 101–104, 201–204, 301–304)</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Flat</th>
-                <th>Resident Name</th>
-                <th>Amount</th>
-                <th>Status</th>
-                <th>Date / Note</th>
-                <th class="no-print">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="flatsTable"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- EXPENSES TAB -->
-    <div id="tab-expenses" class="hide">
-      <div class="panel admin-block">
-        <h2>Add / Edit Building Expense</h2>
-        <input type="hidden" id="expEditId" />
-        <div class="form-row">
-          <input type="date" id="eDate" />
-          <select id="eCat">
-            <option>Water / Motor</option>
-            <option>Electricity</option>
-            <option>Watchman / Sweeper</option>
-            <option>Lift / Generator</option>
-            <option>Repairs</option>
-            <option>Other</option>
-          </select>
-          <input type="text" id="eDesc" placeholder="Description (e.g., Common corridor bill)" />
-          <input type="number" id="eAmount" placeholder="Amount (₹)" min="1" />
-        </div>
-        <button type="button" class="btn btn-primary" id="saveExpBtn">Save Expense</button>
-        <button type="button" class="btn btn-slate" id="clearExpBtn">Clear</button>
-      </div>
-
-      <div class="panel">
-        <h2>Expenditure Ledger</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Category</th>
-                <th>Description</th>
-                <th>Amount</th>
-                <th class="no-print">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="expensesTable"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- NOTICES TAB -->
-    <div id="tab-notices" class="hide">
-      <div class="panel admin-block">
-        <h2>Post / Edit Official Notice</h2>
-        <input type="hidden" id="noticeEditId" />
-        <div class="form-row">
-          <input type="text" id="nTitle" placeholder="Notice Title" />
-          <input type="date" id="nDate" />
-        </div>
-        <textarea id="nBody" rows="3" placeholder="Enter full notice details..."></textarea>
-        <div style="margin-top:10px;">
-          <button type="button" class="btn btn-primary" id="saveNoticeBtn">Save Notice</button>
-          <button type="button" class="btn btn-slate" id="clearNoticeBtn">Clear</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>Notice Board</h2>
-        <div id="noticesList"></div>
+      <div class="stat-box">
+        <span>Balance</span>
+        <strong id="netBalance" class="text-amber">₹0</strong>
       </div>
     </div>
   </div>
 
-  <!-- In-App Admin PIN Modal (NO browser prompt) -->
-  <div id="pinModal" class="modal-bg hide">
-    <div class="modal">
-      <h3>Admin / President Login</h3>
-      <p>Enter PIN to unlock Add, Edit & Delete access.<br>Default PIN: <b>1234</b></p>
-      <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="••••" />
-      <div id="pinErr" class="pin-err hide">Incorrect PIN! Please try again.</div>
-      <div style="display:flex; gap:8px; justify-content:center;">
-        <button type="button" class="btn btn-primary" style="flex:1; padding:10px;" id="pinSubmitBtn">Unlock Admin</button>
-        <button type="button" class="btn btn-slate" style="flex:1; padding:10px;" id="pinCancelBtn">Cancel</button>
-      </div>
+  <!-- Notices -->
+  <div class="card">
+    <h2>Notices & Updates</h2>
+    <div id="noticeList"></div>
+    <div class="admin-only">
+      <input type="text" id="noticeInput" placeholder="Write a new notice for residents..." />
+      <button type="button" class="action-btn" onclick="addNotice()">Post Notice</button>
     </div>
   </div>
 
-  <!-- Toast Message -->
-  <div id="toast" class="toast hide"></div>
+  <!-- 16 Flats Maintenance -->
+  <div class="card">
+    <h2>
+      <span>Maintenance Status (16 Flats)</span>
+      <span id="pendingCount" style="font-size:0.78rem; color:var(--red);"></span>
+    </h2>
+    <p class="admin-only" style="font-size:0.75rem; color:var(--muted); margin-bottom:8px; border:none; padding:0; margin-top:0;">
+      Tap any flat below to toggle Paid / Pending.
+    </p>
+    <div class="flat-grid" id="flatGrid"></div>
+  </div>
+
+  <!-- Income & Expenditure Ledger -->
+  <div class="card">
+    <h2>Income & Expenditure</h2>
+    <div id="ledgerList"></div>
+    <div class="admin-only">
+      <div class="row">
+        <select id="txType">
+          <option value="income">Income (+)</option>
+          <option value="expense">Expense (-)</option>
+        </select>
+        <input type="number" id="txAmount" placeholder="Amount (₹)" />
+      </div>
+      <input type="text" id="txDesc" placeholder="Description (e.g., Watchman salary, Water bill)" />
+      <button type="button" class="action-btn" onclick="addTransaction()">Add Entry</button>
+    </div>
+  </div>
 
   <script>
-    const FLAT_IDS = ["G1","G2","G3","G4","101","102","103","104","201","202","203","204","301","302","303","304"];
-    const ADMIN_PIN = "1234";
-    const STORAGE_KEY = "nbr_enclave_data_v2";
-
+    const API_URL = "https://script.google.com/macros/s/AKfycbx5ru5LoYeZRwUxT2OVvczHVMixt2JbcbVGwZNmAs4uLkbpHukKjGM5al-uVb-TKCOF/exec";
+    let adminPin = "";
     let isAdmin = false;
-    let pendingChartObj = null;
-    let financeChartObj = null;
-    let toastTimer = null;
+    let state = { flats: [], notices: [], transactions: [] };
 
-    function getDefaultData() {
-      return {
-        flats: FLAT_IDS.map(id => ({ id, name: "", amount: 0, status: "Pending", date: "", note: "" })),
-        expenses: [],
-        notices: [
-          {
-            id: "welcome-1",
-            title: "Welcome to NBR Enclave Portal",
-            date: new Date().toISOString().slice(0, 10),
-            body: "Residents can view maintenance status, expenditure, and notices here. President / Admin can unlock Admin Mode using PIN 1234 to update records."
-          }
-        ]
-      };
+    function setLoading(show, msg = "Syncing with Google Sheet...") {
+      const bar = document.getElementById("loadingBar");
+      bar.textContent = msg;
+      bar.style.display = show ? "block" : "none";
     }
 
-    let state = (function () {
+    async function loadData() {
+      setLoading(true, "Loading live data...");
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.flats) && parsed.flats.length === 16) return parsed;
+        const res = await fetch(API_URL);
+        state = await res.json();
+        render();
+      } catch (err) {
+        alert("Could not load data from Google Sheet. Check your internet connection.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function postAction(payload) {
+      setLoading(true, "Saving to Google Sheet...");
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ ...payload, pin: adminPin })
+        });
+        const result = await res.json();
+        if (!result.ok) {
+          alert(result.error || "Invalid PIN! Please login again.");
+          if (result.error === "Invalid PIN") logoutAdmin();
+          return false;
         }
-      } catch (e) {}
-      return getDefaultData();
-    })();
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.remove("hide");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hide"), 2500);
-    }
-
-    function copyText(text) {
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.left = "-9999px";
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        showToast("WhatsApp message copied!");
-      } catch (e) {
-        showToast("Copy failed. Please try again.");
+        await loadData();
+        return true;
+      } catch (err) {
+        alert("Error saving data. Please try again.");
+        return false;
+      } finally {
+        setLoading(false);
       }
     }
 
-    function escapeHTML(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function logoutAdmin() {
+      isAdmin = false;
+      adminPin = "";
+      document.body.classList.remove("is-admin");
+      const btn = document.getElementById("adminToggleBtn");
+      btn.textContent = "Admin Login";
+      btn.classList.remove("active");
     }
 
-    function persist() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-      renderAll();
-    }
-
-    // Mode & In-App PIN Modal
-    function openPinModal() {
-      document.getElementById("pinInput").value = "";
-      document.getElementById("pinErr").classList.add("hide");
-      document.getElementById("pinModal").classList.remove("hide");
-      setTimeout(() => document.getElementById("pinInput").focus(), 100);
-    }
-
-    function closePinModal() {
-      document.getElementById("pinModal").classList.add("hide");
-    }
-
-    function submitPin() {
-      const val = document.getElementById("pinInput").value.trim();
-      if (val === ADMIN_PIN) {
-        isAdmin = true;
-        document.body.classList.add("is-admin");
-        const b = document.getElementById("modeBtn");
-        b.textContent = "Admin Mode";
-        b.classList.add("admin");
-        document.getElementById("statusBanner").innerHTML =
-          "<b>Admin / President Mode Active</b> • You can add, edit, and delete records. Click <b>Admin Mode</b> above to lock.";
-        closePinModal();
-        renderAll();
-        showToast("Admin Mode Unlocked");
-      } else {
-        document.getElementById("pinErr").classList.remove("hide");
-      }
-    }
-
-    function toggleMode() {
+    function toggleAdmin() {
       if (isAdmin) {
-        isAdmin = false;
-        document.body.classList.remove("is-admin");
-        const b = document.getElementById("modeBtn");
-        b.textContent = "Resident View";
-        b.classList.remove("admin");
-        document.getElementById("statusBanner").innerHTML =
-          "Read-Only Resident View • Click <b>Resident View</b> (top right) and enter PIN <b>1234</b> to unlock Admin Mode.";
-        renderAll();
-        showToast("Switched to Read-Only Resident View");
-      } else {
-        openPinModal();
+        logoutAdmin();
+        return;
       }
+      const pin = prompt("Enter President / Admin PIN:");
+      if (!pin) return;
+      adminPin = pin;
+      isAdmin = true;
+      document.body.classList.add("is-admin");
+      const btn = document.getElementById("adminToggleBtn");
+      btn.textContent = "Admin ON";
+      btn.classList.add("active");
     }
 
-    // Tabs
-    function showTab(name) {
-      ["dashboard", "flats", "expenses", "notices"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hide", t !== name);
+    function toggleFlat(idx) {
+      if (!isAdmin) return;
+      const flatObj = state.flats[idx];
+      postAction({ action: "toggleFlat", flat: flatObj.flat, paid: !flatObj.paid });
+    }
+
+    function addNotice() {
+      const input = document.getElementById("noticeInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const dateStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      postAction({ action: "addNotice", date: dateStr, text }).then(ok => {
+        if (ok) input.value = "";
       });
-      document.querySelectorAll(".tab").forEach(el => {
-        el.classList.toggle("active", el.getAttribute("data-tab") === name);
-      });
-      if (name === "dashboard") {
-        setTimeout(() => renderCharts(), 50);
-      }
     }
 
-    // Flats CRUD
-    function initFlatDropdown() {
-      const sel = document.getElementById("fFlat");
-      sel.innerHTML = FLAT_IDS.map(id => `<option value="${id}">Flat ${id}</option>`).join("");
-      sel.addEventListener("change", () => loadFlatIntoForm(sel.value));
-    }
-
-    function loadFlatIntoForm(id) {
-      const f = state.flats.find(x => x.id === id);
-      if (!f) return;
-      document.getElementById("fFlat").value = f.id;
-      document.getElementById("fName").value = f.name;
-      document.getElementById("fAmount").value = f.amount || "";
-      document.getElementById("fStatus").value = f.status;
-      document.getElementById("fDate").value = f.date;
-      document.getElementById("fNote").value = f.note;
-    }
-
-    function saveFlat() {
-      if (!isAdmin) return showToast("Unlock Admin Mode first");
-      const id = document.getElementById("fFlat").value;
-      const f = state.flats.find(x => x.id === id);
-      if (!f) return;
-      f.name = document.getElementById("fName").value.trim();
-      f.amount = Number(document.getElementById("fAmount").value) || 0;
-      f.status = document.getElementById("fStatus").value;
-      f.date = document.getElementById("fDate").value;
-      f.note = document.getElementById("fNote").value.trim();
-      persist();
-      resetFlatForm();
-      showToast(`Flat ${id} saved`);
-    }
-
-    function resetFlatPayment(id) {
-      if (!isAdmin) return;
-      const f = state.flats.find(x => x.id === id);
-      if (!f) return;
-      f.amount = 0; f.status = "Pending"; f.date = ""; f.note = "";
-      persist();
-      showToast(`Flat ${id} reset to Pending`);
-    }
-
-    function resetFlatForm() {
-      document.getElementById("fName").value = "";
-      document.getElementById("fAmount").value = "";
-      document.getElementById("fStatus").value = "Pending";
-      document.getElementById("fDate").value = "";
-      document.getElementById("fNote").value = "";
-    }
-
-    function copyWhatsApp(id) {
-      const f = state.flats.find(x => x.id === id);
-      if (!f) return;
-      const msg = f.status === "Paid"
-        ? `NBR Enclave Maintenance Receipt\nFlat: ${f.id}${f.name ? " (" + f.name + ")" : ""}\nAmount Paid: ₹${f.amount}\nStatus: PAID\nDate: ${f.date || "-"}\nNote: ${f.note || "-"}\nThank you!`
-        : `NBR Enclave Maintenance Reminder\nFlat: ${f.id}${f.name ? " (" + f.name + ")" : ""}\nStatus: PENDING\nPlease pay your monthly maintenance at the earliest and share the reference details. Thank you!`;
-      copyText(msg);
-    }
-
-    // Expenses CRUD
-    function saveExpense() {
-      if (!isAdmin) return showToast("Unlock Admin Mode first");
-      const editId = document.getElementById("expEditId").value;
-      const date = document.getElementById("eDate").value || new Date().toISOString().slice(0, 10);
-      const cat = document.getElementById("eCat").value;
-      const desc = document.getElementById("eDesc").value.trim();
-      const amount = Number(document.getElementById("eAmount").value) || 0;
-      if (!desc || amount <= 0) {
-        return showToast("Enter description and valid amount");
-      }
-      if (editId) {
-        const idx = state.expenses.findIndex(e => e.id === editId);
-        if (idx >= 0) state.expenses[idx] = { id: editId, date, cat, desc, amount };
-        showToast("Expense updated");
-      } else {
-        state.expenses.unshift({ id: String(Date.now()), date, cat, desc, amount });
-        showToast("Expense added");
-      }
-      persist();
-      resetExpenseForm();
-    }
-
-    function editExpense(id) {
-      if (!isAdmin) return;
-      const e = state.expenses.find(x => x.id === id);
-      if (!e) return;
-      document.getElementById("expEditId").value = e.id;
-      document.getElementById("eDate").value = e.date;
-      document.getElementById("eCat").value = e.cat;
-      document.getElementById("eDesc").value = e.desc;
-      document.getElementById("eAmount").value = e.amount;
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function deleteExpense(id) {
-      if (!isAdmin) return;
-      state.expenses = state.expenses.filter(e => e.id !== id);
-      persist();
-      showToast("Expense deleted");
-    }
-
-    function resetExpenseForm() {
-      document.getElementById("expEditId").value = "";
-      document.getElementById("eDate").value = "";
-      document.getElementById("eDesc").value = "";
-      document.getElementById("eAmount").value = "";
-    }
-
-    // Notices CRUD
-    function saveNotice() {
-      if (!isAdmin) return showToast("Unlock Admin Mode first");
-      const editId = document.getElementById("noticeEditId").value;
-      const title = document.getElementById("nTitle").value.trim();
-      const date = document.getElementById("nDate").value || new Date().toISOString().slice(0, 10);
-      const body = document.getElementById("nBody").value.trim();
-      if (!title || !body) {
-        return showToast("Enter notice title and details");
-      }
-      if (editId) {
-        const idx = state.notices.findIndex(n => n.id === editId);
-        if (idx >= 0) state.notices[idx] = { id: editId, title, date, body };
-        showToast("Notice updated");
-      } else {
-        state.notices.unshift({ id: String(Date.now()), title, date, body });
-        showToast("Notice posted");
-      }
-      persist();
-      resetNoticeForm();
-    }
-
-    function editNotice(id) {
-      if (!isAdmin) return;
-      const n = state.notices.find(x => x.id === id);
-      if (!n) return;
-      document.getElementById("noticeEditId").value = n.id;
-      document.getElementById("nTitle").value = n.title;
-      document.getElementById("nDate").value = n.date;
-      document.getElementById("nBody").value = n.body;
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function deleteNotice(id) {
-      if (!isAdmin) return;
-      state.notices = state.notices.filter(n => n.id !== id);
-      persist();
-      showToast("Notice deleted");
-    }
-
-    function resetNoticeForm() {
-      document.getElementById("noticeEditId").value = "";
-      document.getElementById("nTitle").value = "";
-      document.getElementById("nDate").value = "";
-      document.getElementById("nBody").value = "";
-    }
-
-    // Rendering
-    function renderAll() {
-      const paidFlats = state.flats.filter(f => f.status === "Paid");
-      const pendingFlats = state.flats.length - paidFlats.length;
-      const totalIncome = paidFlats.reduce((s, f) => s + (Number(f.amount) || 0), 0);
-      const totalExpense = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const balance = totalIncome - totalExpense;
-
-      document.getElementById("sumIncome").textContent = "₹" + totalIncome.toLocaleString("en-IN");
-      document.getElementById("sumExpense").textContent = "₹" + totalExpense.toLocaleString("en-IN");
-      document.getElementById("sumBalance").textContent = "₹" + balance.toLocaleString("en-IN");
-      document.getElementById("sumStatus").textContent = `${paidFlats.length} / ${pendingFlats}`;
-
-      document.getElementById("flatsTable").innerHTML = state.flats.map(f => `
-        <tr>
-          <td><b>${f.id}</b></td>
-          <td>${escapeHTML(f.name) || "-"}</td>
-          <td>₹${Number(f.amount || 0).toLocaleString("en-IN")}</td>
-          <td><span class="badge ${f.status === "Paid" ? "paid" : "pending"}">${f.status}</span></td>
-          <td>${escapeHTML(f.date) || "-"}${f.note ? "<br><small style='color:#64748b'>" + escapeHTML(f.note) + "</small>" : ""}</td>
-          <td class="no-print">
-            <button type="button" class="btn btn-wa" data-wa="${f.id}">WA</button>
-            <button type="button" class="btn btn-edit admin-only" data-edit-flat="${f.id}">Edit</button>
-            <button type="button" class="btn btn-del admin-only" data-reset-flat="${f.id}">Reset</button>
-          </td>
-        </tr>
-      `).join("");
-
-      document.getElementById("expensesTable").innerHTML = state.expenses.length
-        ? state.expenses.map(e => `
-          <tr>
-            <td>${escapeHTML(e.date)}</td>
-            <td>${escapeHTML(e.cat)}</td>
-            <td>${escapeHTML(e.desc)}</td>
-            <td><b>₹${Number(e.amount).toLocaleString("en-IN")}</b></td>
-            <td class="no-print">
-              <button type="button" class="btn btn-edit admin-only" data-edit-exp="${e.id}">Edit</button>
-              <button type="button" class="btn btn-del admin-only" data-del-exp="${e.id}">Del</button>
-            </td>
-          </tr>
-        `).join("")
-        : `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px;">No expenses recorded yet.</td></tr>`;
-
-      document.getElementById("noticesList").innerHTML = state.notices.length
-        ? state.notices.map(n => `
-          <div class="notice-item">
-            <h4>${escapeHTML(n.title)}</h4>
-            <p>${escapeHTML(n.body)}</p>
-            <small>Date: ${escapeHTML(n.date)}</small>
-            <div style="margin-top:8px;" class="no-print">
-              <button type="button" class="btn btn-edit admin-only" data-edit-not="${n.id}">Edit</button>
-              <button type="button" class="btn btn-del admin-only" data-del-not="${n.id}">Delete</button>
-            </div>
-          </div>
-        `).join("")
-        : `<p style="color:#64748b;font-size:13px;text-align:center;padding:16px;">No notices posted yet.</p>`;
-
-      renderCharts(paidFlats.length, pendingFlats, totalIncome, totalExpense);
-    }
-
-    function renderCharts(paidCount, pendingCount, income, expense) {
-      try {
-        if (typeof Chart === "undefined") return;
-        if (paidCount === undefined) {
-          const pf = state.flats.filter(f => f.status === "Paid");
-          paidCount = pf.length;
-          pendingCount = state.flats.length - paidCount;
-          income = pf.reduce((s, f) => s + (Number(f.amount) || 0), 0);
-          expense = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    function addTransaction() {
+      const type = document.getElementById("txType").value;
+      const amount = Number(document.getElementById("txAmount").value);
+      const desc = document.getElementById("txDesc").value.trim();
+      if (!amount || amount <= 0 || !desc) return;
+      postAction({ action: "addTx", type, amount, desc }).then(ok => {
+        if (ok) {
+          document.getElementById("txAmount").value = "";
+          document.getElementById("txDesc").value = "";
         }
-
-        const pCanvas = document.getElementById("pendingChart");
-        if (pendingChartObj) pendingChartObj.destroy();
-        pendingChartObj = new Chart(pCanvas, {
-          type: "doughnut",
-          data: {
-            labels: ["Paid Flats", "Pending Flats"],
-            datasets: [{
-              data: [paidCount, pendingCount],
-              backgroundColor: ["#22c55e", "#ef4444"],
-              borderWidth: 0
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: "62%",
-            plugins: { legend: { position: "bottom" } }
-          }
-        });
-
-        const fCanvas = document.getElementById("financeChart");
-        if (financeChartObj) financeChartObj.destroy();
-        financeChartObj = new Chart(fCanvas, {
-          type: "bar",
-          data: {
-            labels: ["Income", "Expenses", "Balance"],
-            datasets: [{
-              label: "₹ Amount",
-              data: [income, expense, income - expense],
-              backgroundColor: ["#22c55e", "#ef4444", "#2563eb"],
-              borderRadius: 8
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true } }
-          }
-        });
-      } catch (e) {}
+      });
     }
 
-    function exportCSV() {
-      const rows = [["Flat", "Resident Name", "Amount", "Status", "Date", "Note"]];
-      state.flats.forEach(f => rows.push([f.id, f.name, f.amount, f.status, f.date, f.note]));
-      rows.push([]);
-      rows.push(["Expense Date", "Category", "Description", "Amount"]);
-      state.expenses.forEach(e => rows.push([e.date, e.cat, e.desc, e.amount]));
-      const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "NBR_Enclave_Maintenance.csv";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast("CSV Report Downloaded");
+    function render() {
+      // Flats
+      const grid = document.getElementById("flatGrid");
+      grid.innerHTML = "";
+      let pending = 0;
+      state.flats.forEach((f, idx) => {
+        if (!f.paid) pending++;
+        const div = document.createElement("div");
+        div.className = `flat-tile ${f.paid ? "paid" : "pending"}`;
+        div.onclick = () => toggleFlat(idx);
+        div.innerHTML = `<div class="flat-num">${f.flat}</div><div class="flat-status ${f.paid ? "text-green" : "text-red"}">${f.paid ? "PAID" : "PENDING"}</div>`;
+        grid.appendChild(div);
+      });
+      document.getElementById("pendingCount").textContent = `${pending} Pending`;
+
+      // Notices
+      const nList = document.getElementById("noticeList");
+      nList.innerHTML = state.notices.length ? "" : "<p style='font-size:0.82rem;color:var(--muted)'>No notices yet.</p>";
+      state.notices.forEach(n => {
+        const div = document.createElement("div");
+        div.className = "notice-item";
+        div.innerHTML = `<div>${n.text}<span class="notice-date">${n.date}</span></div>`;
+        nList.appendChild(div);
+      });
+
+      // Ledger & Summary
+      let inc = 0, exp = 0;
+      const lList = document.getElementById("ledgerList");
+      lList.innerHTML = state.transactions.length ? "" : "<p style='font-size:0.82rem;color:var(--muted)'>No transactions logged yet.</p>";
+      state.transactions.forEach(t => {
+        if (t.type === "income") inc += t.amount;
+        else exp += t.amount;
+        const div = document.createElement("div");
+        div.className = "ledger-item";
+        div.innerHTML = `<span>${t.desc}</span><span class="${t.type === "income" ? "text-green" : "text-red"}">${t.type === "income" ? "+" : "-"}₹${t.amount}</span>`;
+        lList.appendChild(div);
+      });
+
+      document.getElementById("totalIncome").textContent = `₹${inc}`;
+      document.getElementById("totalExpense").textContent = `₹${exp}`;
+      document.getElementById("netBalance").textContent = `₹${inc - exp}`;
     }
 
-    // Bind ALL events using addEventListener & event delegation (Zero inline onclicks)
-    window.addEventListener("load", () => {
-      document.getElementById("modeBtn").addEventListener("click", toggleMode);
-      document.getElementById("pinSubmitBtn").addEventListener("click", submitPin);
-      document.getElementById("pinCancelBtn").addEventListener("click", closePinModal);
-      document.getElementById("pinInput").addEventListener("keydown", e => {
-        if (e.key === "Enter") submitPin();
-      });
-
-      document.querySelectorAll(".tab").forEach(btn => {
-        btn.addEventListener("click", () => showTab(btn.getAttribute("data-tab")));
-      });
-
-      document.getElementById("exportCsvBtn").addEventListener("click", exportCSV);
-      document.getElementById("printBtn").addEventListener("click", () => window.print());
-
-      document.getElementById("saveFlatBtn").addEventListener("click", saveFlat);
-      document.getElementById("clearFlatBtn").addEventListener("click", resetFlatForm);
-
-      document.getElementById("saveExpBtn").addEventListener("click", saveExpense);
-      document.getElementById("clearExpBtn").addEventListener("click", resetExpenseForm);
-
-      document.getElementById("saveNoticeBtn").addEventListener("click", saveNotice);
-      document.getElementById("clearNoticeBtn").addEventListener("click", resetNoticeForm);
-
-      // Event Delegation for dynamically rendered table & notice buttons
-      document.getElementById("flatsTable").addEventListener("click", e => {
-        const waId = e.target.getAttribute("data-wa");
-        const editId = e.target.getAttribute("data-edit-flat");
-        const resetId = e.target.getAttribute("data-reset-flat");
-        if (waId) copyWhatsApp(waId);
-        if (editId) {
-          loadFlatIntoForm(editId);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-        if (resetId) resetFlatPayment(resetId);
-      });
-
-      document.getElementById("expensesTable").addEventListener("click", e => {
-        const editId = e.target.getAttribute("data-edit-exp");
-        const delId = e.target.getAttribute("data-del-exp");
-        if (editId) editExpense(editId);
-        if (delId) deleteExpense(delId);
-      });
-
-      document.getElementById("noticesList").addEventListener("click", e => {
-        const editId = e.target.getAttribute("data-edit-not");
-        const delId = e.target.getAttribute("data-del-not");
-        if (editId) editNotice(editId);
-        if (delId) deleteNotice(delId);
-      });
-
-      initFlatDropdown();
-      renderAll();
-    });
+    loadData();
   </script>
 </body>
 </html>
