@@ -6,128 +6,49 @@
   <title>NBR Enclave Maintenance</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --red: #ef4444;
-      --amber: #f59e0b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --bg: #0f172a; --card: #1e293b; --border: #334155;
+      --accent: #38bdf8; --green: #22c55e; --red: #ef4444;
+      --amber: #f59e0b; --text: #f1f5f9; --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 14px; max-width: 720px; margin: 0 auto; }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     header h1 { font-size: 1.25rem; color: var(--accent); }
     header p { font-size: 0.78rem; color: var(--muted); }
-    .admin-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .admin-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
     .admin-btn.active { background: var(--amber); color: #0f172a; border-color: var(--amber); }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
     .card h2 { font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      text-align: center;
-    }
-    .stat-box {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 6px;
-    }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px 6px; }
     .stat-box span { display: block; font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
     .stat-box strong { font-size: 0.95rem; }
-    .text-green { color: var(--green); }
-    .text-red { color: var(--red); }
-    .text-amber { color: var(--amber); }
-    .notice-item {
-      background: #0f172a;
-      border-left: 3px solid var(--accent);
-      padding: 8px 10px;
-      border-radius: 6px;
-      margin-bottom: 8px;
-      font-size: 0.85rem;
-    }
+    .text-green { color: var(--green); } .text-red { color: var(--red); } .text-amber { color: var(--amber); }
+    .notice-item { background: #0f172a; border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem; }
     .notice-date { font-size: 0.7rem; color: var(--muted); display: block; margin-top: 2px; }
-    .flat-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-    .flat-tile {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 4px;
-      text-align: center;
-      cursor: pointer;
-    }
+    .flat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .flat-tile { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px 4px; text-align: center; cursor: pointer; }
     .flat-tile.paid { border-color: var(--green); background: rgba(34,197,94,0.12); }
     .flat-tile.pending { border-color: var(--red); background: rgba(239,68,68,0.12); }
     .flat-num { font-weight: 700; font-size: 0.95rem; }
-    .flat-status { font-size: 0.7rem; margin-top: 2px; font-weight: 600; }
-    input, select {
-      width: 100%;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      margin-bottom: 8px;
-    }
+    .flat-status { font-size: 0.68rem; margin-top: 2px; font-weight: 600; }
+    .flat-amt { font-size: 0.65rem; color: var(--muted); margin-top: 2px; }
+    input, select { width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 8px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    button.action-btn {
-      width: 100%;
-      padding: 9px;
-      border: none;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #0f172a;
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
+    button.action-btn { width: 100%; padding: 9px; border: none; border-radius: 8px; background: var(--accent); color: #0f172a; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
     .admin-only { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
     .is-admin .admin-only { display: block; }
-    .ledger-item {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      padding: 6px 0;
-      border-bottom: 1px solid #1e293b;
-    }
-    #loadingBar {
-      text-align: center;
-      font-size: 0.82rem;
-      color: var(--accent);
-      margin-bottom: 10px;
-      display: none;
-    }
+    .ledger-item { display: flex; justify-content: space-between; font-size: 0.82rem; padding: 6px 0; border-bottom: 1px solid #1e293b; }
+    #loadingBar { text-align: center; font-size: 0.82rem; color: var(--accent); margin-bottom: 10px; display: none; }
+    .badge { font-size: 0.72rem; background: #0f172a; border: 1px solid var(--border); padding: 3px 8px; border-radius: 12px; color: var(--amber); }
+
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); justify-content: center; align-items: center; padding: 16px; z-index: 999; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; width: 100%; max-width: 390px; max-height: 90vh; overflow-y: auto; }
+    .modal h3 { margin-bottom: 12px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+    .detail-row { display: flex; justify-content: space-between; font-size: 0.86rem; padding: 6px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+    label { font-size: 0.73rem; color: var(--muted); display: block; margin-bottom: 3px; }
   </style>
 </head>
 <body>
@@ -144,20 +65,14 @@
 
   <!-- Financial Summary -->
   <div class="card">
-    <h2>Monthly Summary</h2>
+    <h2>
+      <span>Monthly Summary</span>
+      <span class="badge">Common: ₹<span id="commonAmtDisplay">1500</span>/flat</span>
+    </h2>
     <div class="summary-grid">
-      <div class="stat-box">
-        <span>Total Income</span>
-        <strong id="totalIncome" class="text-green">₹0</strong>
-      </div>
-      <div class="stat-box">
-        <span>Expenditure</span>
-        <strong id="totalExpense" class="text-red">₹0</strong>
-      </div>
-      <div class="stat-box">
-        <span>Balance</span>
-        <strong id="netBalance" class="text-amber">₹0</strong>
-      </div>
+      <div class="stat-box"><span>Total Income</span><strong id="totalIncome" class="text-green">₹0</strong></div>
+      <div class="stat-box"><span>Expenditure</span><strong id="totalExpense" class="text-red">₹0</strong></div>
+      <div class="stat-box"><span>Balance</span><strong id="netBalance" class="text-amber">₹0</strong></div>
     </div>
   </div>
 
@@ -177,8 +92,8 @@
       <span>Maintenance Status (16 Flats)</span>
       <span id="pendingCount" style="font-size:0.78rem; color:var(--red);"></span>
     </h2>
-    <p class="admin-only" style="font-size:0.75rem; color:var(--muted); margin-bottom:8px; border:none; padding:0; margin-top:0;">
-      Tap any flat below to toggle Paid / Pending.
+    <p style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;">
+      ఏదైనా ఫ్లాట్ నంబర్ మీద నొక్కి వివరాలు (కట్టిన తేదీ, అదనపు మొత్తం, కారణం, బాకీ) చూడండి.
     </p>
     <div class="flat-grid" id="flatGrid"></div>
   </div>
@@ -190,21 +105,70 @@
     <div class="admin-only">
       <div class="row">
         <select id="txType">
-          <option value="income">Income (+)</option>
           <option value="expense">Expense (-)</option>
+          <option value="income">Income (+)</option>
         </select>
         <input type="number" id="txAmount" placeholder="Amount (₹)" />
       </div>
-      <input type="text" id="txDesc" placeholder="Description (e.g., Watchman salary, Water bill)" />
+      <input type="text" id="txPlace" placeholder="Place / Shop (e.g., Hardware shop, Boduppal)" />
+      <input type="text" id="txReason" placeholder="Reason (e.g., Water motor repair, Watchman salary)" />
       <button type="button" class="action-btn" onclick="addTransaction()">Add Entry</button>
+    </div>
+  </div>
+
+  <!-- Flat Details Popup Modal -->
+  <div class="modal-bg" id="flatModal">
+    <div class="modal">
+      <h3>
+        <span id="mFlatTitle">Flat Details</span>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </h3>
+      <div id="mViewSection">
+        <div class="detail-row"><span>Status:</span><strong id="mStatus">-</strong></div>
+        <div class="detail-row"><span>Common Maintenance:</span><strong id="mPaidAmt" class="text-green">₹0</strong></div>
+        <div class="detail-row"><span>Paid Date:</span><strong id="mPaidDate">-</strong></div>
+        <div class="detail-row"><span>Additional Amount:</span><strong id="mExtraAmt" class="text-amber">₹0</strong></div>
+        <div class="detail-row"><span>Additional Reason:</span><strong id="mExtraReason" style="text-align:right;font-weight:500;">-</strong></div>
+        <div class="detail-row"><span>Due Amount:</span><strong id="mDueAmt" class="text-red">₹0</strong></div>
+      </div>
+
+      <div class="admin-only" id="mAdminSection">
+        <label>Status</label>
+        <select id="mEditStatus">
+          <option value="PAID">PAID</option>
+          <option value="PENDING">PENDING</option>
+        </select>
+        <div class="row">
+          <div>
+            <label>Common Paid (₹)</label>
+            <input type="number" id="mEditPaidAmt" placeholder="1500" />
+          </div>
+          <div>
+            <label>Due Amount (₹)</label>
+            <input type="number" id="mEditDueAmt" placeholder="0" />
+          </div>
+        </div>
+        <label>Paid Date</label>
+        <input type="date" id="mEditDate" />
+        <label>Additional Amount (₹) (if any)</label>
+        <input type="number" id="mEditExtraAmt" placeholder="0" />
+        <label>Reason for Additional Payment</label>
+        <input type="text" id="mEditExtraReason" placeholder="e.g., Water tanker, Lift repair" />
+        <button type="button" class="action-btn" onclick="saveFlatDetails()">Save Flat Details</button>
+      </div>
     </div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx5ru5LoYeZRwUxT2OVvczHVMixt2JbcbVGwZNmAs4uLkbpHukKjGM5al-uVb-TKCOF/exec";
+    const COMMON_MAINTENANCE = 1500; // మీ అపార్ట్‌మెంట్ కామన్ మెయింటెనెన్స్ మొత్తాన్ని ఇక్కడ మార్చుకోవచ్చు
+
     let adminPin = "";
     let isAdmin = false;
+    let selectedFlatIdx = -1;
     let state = { flats: [], notices: [], transactions: [] };
+
+    document.getElementById("commonAmtDisplay").textContent = COMMON_MAINTENANCE;
 
     function setLoading(show, msg = "Syncing with Google Sheet...") {
       const bar = document.getElementById("loadingBar");
@@ -219,7 +183,7 @@
         state = await res.json();
         render();
       } catch (err) {
-        alert("Could not load data from Google Sheet. Check your internet connection.");
+        alert("Could not load data from Google Sheet.");
       } finally {
         setLoading(false);
       }
@@ -234,14 +198,14 @@
         });
         const result = await res.json();
         if (!result.ok) {
-          alert(result.error || "Invalid PIN! Please login again.");
+          alert(result.error || "Invalid PIN!");
           if (result.error === "Invalid PIN") logoutAdmin();
           return false;
         }
         await loadData();
         return true;
       } catch (err) {
-        alert("Error saving data. Please try again.");
+        alert("Error saving data.");
         return false;
       } finally {
         setLoading(false);
@@ -249,33 +213,69 @@
     }
 
     function logoutAdmin() {
-      isAdmin = false;
-      adminPin = "";
+      isAdmin = false; adminPin = "";
       document.body.classList.remove("is-admin");
       const btn = document.getElementById("adminToggleBtn");
-      btn.textContent = "Admin Login";
-      btn.classList.remove("active");
+      btn.textContent = "Admin Login"; btn.classList.remove("active");
     }
 
     function toggleAdmin() {
-      if (isAdmin) {
-        logoutAdmin();
-        return;
-      }
+      if (isAdmin) { logoutAdmin(); return; }
       const pin = prompt("Enter President / Admin PIN:");
       if (!pin) return;
-      adminPin = pin;
-      isAdmin = true;
+      adminPin = pin; isAdmin = true;
       document.body.classList.add("is-admin");
       const btn = document.getElementById("adminToggleBtn");
-      btn.textContent = "Admin ON";
-      btn.classList.add("active");
+      btn.textContent = "Admin ON"; btn.classList.add("active");
     }
 
-    function toggleFlat(idx) {
-      if (!isAdmin) return;
-      const flatObj = state.flats[idx];
-      postAction({ action: "toggleFlat", flat: flatObj.flat, paid: !flatObj.paid });
+    function openFlatModal(idx) {
+      selectedFlatIdx = idx;
+      const f = state.flats[idx];
+      document.getElementById("mFlatTitle").textContent = `Flat ${f.flat} Details`;
+      const st = document.getElementById("mStatus");
+      st.textContent = f.paid ? "PAID" : "PENDING";
+      st.className = f.paid ? "text-green" : "text-red";
+      document.getElementById("mPaidAmt").textContent = `₹${f.paidAmount || 0}`;
+      document.getElementById("mPaidDate").textContent = f.paidDate || "Not recorded";
+      document.getElementById("mExtraAmt").textContent = `₹${f.extraAmount || 0}`;
+      document.getElementById("mExtraReason").textContent = f.extraReason || "-";
+      document.getElementById("mDueAmt").textContent = `₹${f.dueAmount || 0}`;
+
+      document.getElementById("mEditStatus").value = f.paid ? "PAID" : "PENDING";
+      document.getElementById("mEditPaidAmt").value = f.paidAmount || COMMON_MAINTENANCE;
+      document.getElementById("mEditDueAmt").value = f.dueAmount || 0;
+      document.getElementById("mEditDate").value = f.paidDate || new Date().toISOString().split("T")[0];
+      document.getElementById("mEditExtraAmt").value = f.extraAmount || "";
+      document.getElementById("mEditExtraReason").value = f.extraReason || "";
+
+      document.getElementById("flatModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("flatModal").classList.remove("open");
+    }
+
+    function saveFlatDetails() {
+      if (!isAdmin || selectedFlatIdx < 0) return;
+      const f = state.flats[selectedFlatIdx];
+      const paid = document.getElementById("mEditStatus").value === "PAID";
+      const paidAmount = Number(document.getElementById("mEditPaidAmt").value || 0);
+      const dueAmount = Number(document.getElementById("mEditDueAmt").value || 0);
+      const paidDate = document.getElementById("mEditDate").value;
+      const extraAmount = Number(document.getElementById("mEditExtraAmt").value || 0);
+      const extraReason = document.getElementById("mEditExtraReason").value.trim();
+
+      if (extraAmount > 0 && !extraReason) {
+        alert("Please write the reason for the additional payment.");
+        return;
+      }
+
+      postAction({
+        action: "updateFlat",
+        flat: f.flat,
+        paid, paidAmount, dueAmount, paidDate, extraAmount, extraReason
+      }).then(ok => { if (ok) closeModal(); });
     }
 
     function addNotice() {
@@ -283,26 +283,29 @@
       const text = input.value.trim();
       if (!text) return;
       const dateStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-      postAction({ action: "addNotice", date: dateStr, text }).then(ok => {
-        if (ok) input.value = "";
-      });
+      postAction({ action: "addNotice", date: dateStr, text }).then(ok => { if (ok) input.value = ""; });
     }
 
     function addTransaction() {
       const type = document.getElementById("txType").value;
       const amount = Number(document.getElementById("txAmount").value);
-      const desc = document.getElementById("txDesc").value.trim();
-      if (!amount || amount <= 0 || !desc) return;
+      const place = document.getElementById("txPlace").value.trim();
+      const reason = document.getElementById("txReason").value.trim();
+      if (!amount || amount <= 0 || !reason) {
+        alert("Please enter both Amount and Reason.");
+        return;
+      }
+      const desc = place ? `${place} — ${reason}` : reason;
       postAction({ action: "addTx", type, amount, desc }).then(ok => {
         if (ok) {
           document.getElementById("txAmount").value = "";
-          document.getElementById("txDesc").value = "";
+          document.getElementById("txPlace").value = "";
+          document.getElementById("txReason").value = "";
         }
       });
     }
 
     function render() {
-      // Flats
       const grid = document.getElementById("flatGrid");
       grid.innerHTML = "";
       let pending = 0;
@@ -310,13 +313,17 @@
         if (!f.paid) pending++;
         const div = document.createElement("div");
         div.className = `flat-tile ${f.paid ? "paid" : "pending"}`;
-        div.onclick = () => toggleFlat(idx);
-        div.innerHTML = `<div class="flat-num">${f.flat}</div><div class="flat-status ${f.paid ? "text-green" : "text-red"}">${f.paid ? "PAID" : "PENDING"}</div>`;
+        div.onclick = () => openFlatModal(idx);
+        const subText = f.dueAmount > 0 ? `Due: ₹${f.dueAmount}` : (f.extraAmount > 0 ? `+₹${f.extraAmount} Extra` : "");
+        div.innerHTML = `
+          <div class="flat-num">${f.flat}</div>
+          <div class="flat-status ${f.paid ? "text-green" : "text-red"}">${f.paid ? "PAID" : "PENDING"}</div>
+          ${subText ? `<div class="flat-amt">${subText}</div>` : ""}
+        `;
         grid.appendChild(div);
       });
       document.getElementById("pendingCount").textContent = `${pending} Pending`;
 
-      // Notices
       const nList = document.getElementById("noticeList");
       nList.innerHTML = state.notices.length ? "" : "<p style='font-size:0.82rem;color:var(--muted)'>No notices yet.</p>";
       state.notices.forEach(n => {
@@ -326,13 +333,11 @@
         nList.appendChild(div);
       });
 
-      // Ledger & Summary
       let inc = 0, exp = 0;
       const lList = document.getElementById("ledgerList");
       lList.innerHTML = state.transactions.length ? "" : "<p style='font-size:0.82rem;color:var(--muted)'>No transactions logged yet.</p>";
       state.transactions.forEach(t => {
-        if (t.type === "income") inc += t.amount;
-        else exp += t.amount;
+        if (t.type === "income") inc += t.amount; else exp += t.amount;
         const div = document.createElement("div");
         div.className = "ledger-item";
         div.innerHTML = `<span>${t.desc}</span><span class="${t.type === "income" ? "text-green" : "text-red"}">${t.type === "income" ? "+" : "-"}₹${t.amount}</span>`;
