@@ -18,13 +18,13 @@
     .admin-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
     .admin-btn.active { background: var(--amber); color: #0f172a; border-color: var(--amber); }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .card h2 { font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .card h2 { font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
     .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
     .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px 6px; }
     .stat-box span { display: block; font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
     .stat-box strong { font-size: 0.95rem; }
     .text-green { color: var(--green); } .text-red { color: var(--red); } .text-amber { color: var(--amber); }
-    .notice-item { background: #0f172a; border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem; }
+    .notice-item { background: #0f172a; border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .notice-date { font-size: 0.7rem; color: var(--muted); display: block; margin-top: 2px; }
     .flat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .flat-tile { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px 4px; text-align: center; cursor: pointer; }
@@ -38,9 +38,14 @@
     button.action-btn { width: 100%; padding: 9px; border: none; border-radius: 8px; background: var(--accent); color: #0f172a; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
     .admin-only { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
     .is-admin .admin-only { display: block; }
-    .ledger-item { display: flex; justify-content: space-between; font-size: 0.82rem; padding: 6px 0; border-bottom: 1px solid #1e293b; }
+    .admin-inline { display: none; }
+    .is-admin .admin-inline { display: inline-block; }
+    .del-btn { background: rgba(239,68,68,0.2); border: 1px solid var(--red); color: var(--red); padding: 2px 7px; border-radius: 6px; font-size: 0.7rem; cursor: pointer; margin-left: 6px; }
+    .edit-btn { background: rgba(245,158,11,0.2); border: 1px solid var(--amber); color: var(--amber); padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; cursor: pointer; margin-left: 6px; }
+    .ledger-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; padding: 6px 0; border-bottom: 1px solid #1e293b; gap: 6px; }
+    .ledger-right { display: flex; align-items: center; white-space: nowrap; }
     #loadingBar { text-align: center; font-size: 0.82rem; color: var(--accent); margin-bottom: 10px; display: none; }
-    .badge { font-size: 0.72rem; background: #0f172a; border: 1px solid var(--border); padding: 3px 8px; border-radius: 12px; color: var(--amber); }
+    .badge { font-size: 0.72rem; background: #0f172a; border: 1px solid var(--border); padding: 3px 8px; border-radius: 12px; color: var(--amber); display: inline-flex; align-items: center; }
 
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); justify-content: center; align-items: center; padding: 16px; z-index: 999; }
     .modal-bg.open { display: flex; }
@@ -67,7 +72,10 @@
   <div class="card">
     <h2>
       <span>Monthly Summary</span>
-      <span class="badge">Common: ₹<span id="commonAmtDisplay">1500</span>/flat</span>
+      <span class="badge">
+        Common: ₹<span id="commonAmtDisplay">1500</span>/flat
+        <button type="button" class="edit-btn admin-inline" onclick="editCommonAmount()">Edit</button>
+      </span>
     </h2>
     <div class="summary-grid">
       <div class="stat-box"><span>Total Income</span><strong id="totalIncome" class="text-green">₹0</strong></div>
@@ -161,14 +169,10 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx5ru5LoYeZRwUxT2OVvczHVMixt2JbcbVGwZNmAs4uLkbpHukKjGM5al-uVb-TKCOF/exec";
-    const COMMON_MAINTENANCE = 1500; // మీ అపార్ట్‌మెంట్ కామన్ మెయింటెనెన్స్ మొత్తాన్ని ఇక్కడ మార్చుకోవచ్చు
-
     let adminPin = "";
     let isAdmin = false;
     let selectedFlatIdx = -1;
-    let state = { flats: [], notices: [], transactions: [] };
-
-    document.getElementById("commonAmtDisplay").textContent = COMMON_MAINTENANCE;
+    let state = { commonAmount: 1500, flats: [], notices: [], transactions: [] };
 
     function setLoading(show, msg = "Syncing with Google Sheet...") {
       const bar = document.getElementById("loadingBar");
@@ -229,6 +233,15 @@
       btn.textContent = "Admin ON"; btn.classList.add("active");
     }
 
+    function editCommonAmount() {
+      if (!isAdmin) return;
+      const val = prompt("Enter new Common Maintenance amount per flat (₹):", state.commonAmount || 1500);
+      if (val === null) return;
+      const num = Number(val);
+      if (!num || num <= 0) { alert("Please enter a valid amount."); return; }
+      postAction({ action: "setCommonAmount", amount: num });
+    }
+
     function openFlatModal(idx) {
       selectedFlatIdx = idx;
       const f = state.flats[idx];
@@ -243,7 +256,7 @@
       document.getElementById("mDueAmt").textContent = `₹${f.dueAmount || 0}`;
 
       document.getElementById("mEditStatus").value = f.paid ? "PAID" : "PENDING";
-      document.getElementById("mEditPaidAmt").value = f.paidAmount || COMMON_MAINTENANCE;
+      document.getElementById("mEditPaidAmt").value = f.paidAmount || state.commonAmount || 1500;
       document.getElementById("mEditDueAmt").value = f.dueAmount || 0;
       document.getElementById("mEditDate").value = f.paidDate || new Date().toISOString().split("T")[0];
       document.getElementById("mEditExtraAmt").value = f.extraAmount || "";
@@ -286,6 +299,12 @@
       postAction({ action: "addNotice", date: dateStr, text }).then(ok => { if (ok) input.value = ""; });
     }
 
+    function deleteNotice(id) {
+      if (!isAdmin) return;
+      if (!confirm("Delete this notice?")) return;
+      postAction({ action: "deleteNotice", id });
+    }
+
     function addTransaction() {
       const type = document.getElementById("txType").value;
       const amount = Number(document.getElementById("txAmount").value);
@@ -305,7 +324,15 @@
       });
     }
 
+    function deleteTransaction(id) {
+      if (!isAdmin) return;
+      if (!confirm("Delete this entry?")) return;
+      postAction({ action: "deleteTx", id });
+    }
+
     function render() {
+      document.getElementById("commonAmtDisplay").textContent = state.commonAmount || 1500;
+
       const grid = document.getElementById("flatGrid");
       grid.innerHTML = "";
       let pending = 0;
@@ -329,7 +356,10 @@
       state.notices.forEach(n => {
         const div = document.createElement("div");
         div.className = "notice-item";
-        div.innerHTML = `<div>${n.text}<span class="notice-date">${n.date}</span></div>`;
+        div.innerHTML = `
+          <div>${n.text}<span class="notice-date">${n.date}</span></div>
+          <button type="button" class="del-btn admin-inline" onclick="deleteNotice('${n.id}')">Delete</button>
+        `;
         nList.appendChild(div);
       });
 
@@ -340,7 +370,13 @@
         if (t.type === "income") inc += t.amount; else exp += t.amount;
         const div = document.createElement("div");
         div.className = "ledger-item";
-        div.innerHTML = `<span>${t.desc}</span><span class="${t.type === "income" ? "text-green" : "text-red"}">${t.type === "income" ? "+" : "-"}₹${t.amount}</span>`;
+        div.innerHTML = `
+          <span>${t.desc}</span>
+          <span class="ledger-right">
+            <span class="${t.type === "income" ? "text-green" : "text-red"}">${t.type === "income" ? "+" : "-"}₹${t.amount}</span>
+            <button type="button" class="del-btn admin-inline" onclick="deleteTransaction('${t.id}')">Del</button>
+          </span>
+        `;
         lList.appendChild(div);
       });
 
