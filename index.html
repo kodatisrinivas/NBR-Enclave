@@ -1,563 +1,238 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>NBR Enclave — Maintenance Tracker</title>
-<style>
-  :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --card2: #0f172a;
-    --border: #334155;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --green: #10b981;
-    --red: #ef4444;
-    --amber: #f59e0b;
-    --blue: #38bdf8;
-  }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-  .wrap { max-width: 480px; margin: 0 auto; }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-  h1 { margin: 0; font-size: 22px; color: var(--blue); }
-  .sub { font-size: 12px; color: var(--muted); }
-  .btn-admin { background: var(--amber); color: #111; border: none; border-radius: 999px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 12px; }
-  .btn-admin.on { background: var(--green); color: #052e16; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-  .card h2 { margin: 0 0 10px 0; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
-  .pill { background: #334155; color: var(--amber); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; }
-  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .stat { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center; cursor: pointer; }
-  .stat small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
-  .stat strong { font-size: 16px; }
-  .stat.income strong { color: var(--green); }
-  .stat.expense strong { color: var(--red); }
-  .stat.expense { border-color: rgba(239,68,68,.45); }
-  .stat.balance strong { color: var(--blue); }
-  .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-  .tile-btn { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; color: var(--text); font-weight: 700; cursor: pointer; text-align: center; font-size: 13px; }
-  .tile-btn span { display: block; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 2px; }
-  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .flat { background: #0f2922; border: 1.5px solid var(--green); border-radius: 10px; padding: 10px 4px; text-align: center; cursor: pointer; }
-  .flat.pending { background: #2d1419; border-color: var(--red); }
-  .flat .no { font-weight: 800; font-size: 15px; }
-  .flat .st { font-size: 10px; font-weight: 700; margin-top: 2px; color: var(--green); }
-  .flat.pending .st { color: var(--red); }
-  .flat .due { font-size: 10px; color: var(--muted); margin-top: 2px; }
-  /* Modal */
-  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
-  .modal-bg.open { display: flex; }
-  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
-  .modal h3 { margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; }
-  .close { background: #334155; color: #fff; border: none; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
-  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
-  input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card2); color: var(--text); font-size: 14px; }
-  .btn { width: 100%; padding: 10px; border: none; border-radius: 8px; background: var(--blue); color: #082f49; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px; }
-  .btn.red { background: var(--red); color: #fff; }
-  .btn.sm { width: auto; padding: 4px 8px; font-size: 11px; margin: 0; }
-  .item { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
-  .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .item img { max-width: 100%; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); }
-  .lock-screen { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-align: center; margin-top: 40px; }
-  .hint { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
-  .err { color: var(--red); font-size: 12px; margin-top: 6px; }
-  .hide { display: none !important; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NBR Enclave — Maintenance Tracker</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card2: #1f2937;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; }
+    .container { max-width: 680px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .title h1 { font-size: 20px; color: var(--accent); }
+    .title p { font-size: 12px; color: var(--muted); }
+    .btn { border: none; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-amber { background: #78350f; color: #fde68a; border: 1px solid var(--amber); }
+    .btn-blue { background: var(--accent); color: #082f49; }
+    .btn-green { background: #14532d; color: #bbf7d0; border: 1px solid var(--green); }
+    .btn-red { background: #7f1d1d; color: #fecaca; border: 1px solid var(--red); }
+    .btn-dark { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .pill-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+    .pill { background: #451a03; color: #fbbf24; border: 1px solid #92400e; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat .label { font-size: 11px; color: var(--muted); }
+    .stat .val { font-size: 16px; font-weight: 700; margin-top: 4px; }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .blue { color: var(--accent); }
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .quick-btn { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; color: var(--text); }
+    .quick-btn small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .flats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .flat-box { border-radius: 10px; padding: 10px 6px; text-align: center; cursor: pointer; border: 1px solid var(--border); background: #0f172a; }
+    .flat-box.paid { border-color: #166534; background: #052e16; }
+    .flat-box.pending { border-color: #991b1b; background: #450a0a; }
+    .flat-box .num { font-size: 15px; font-weight: 700; }
+    .flat-box .st { font-size: 11px; margin-top: 2px; font-weight: 600; }
+    .flat-box.paid .st { color: var(--green); }
+    .flat-box.pending .st { color: #fca5a5; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50; align-items: center; justify-content: center; padding: 14px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #1e293b; border: 1px solid var(--border); border-radius: 14px; padding: 16px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { font-size: 16px; }
+    .close-x { background: transparent; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 14px; }
+    .list-item { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .notice-img { width: 100%; border-radius: 8px; margin-top: 8px; max-height: 360px; object-fit: contain; background: #020617; }
+    .hidden { display: none !important; }
+    .error-msg { color: #fca5a5; font-size: 12px; margin-top: 8px; }
+    .ok-msg { color: #86efac; font-size: 12px; margin-top: 8px; }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <!-- Resident Passcode Screen -->
-  <div id="lockScreen" class="lock-screen hide">
-    <h1>NBR Enclave</h1>
-    <p class="sub">Boduppal, Hyderabad • 16 Flats Association</p>
-    <label for="passcodeInput" style="text-align:left;margin-top:16px;">Resident View Passcode</label>
-    <input id="passcodeInput" type="password" placeholder="Enter apartment passcode" />
-    <button class="btn" onclick="submitPasscode()">Enter App</button>
-    <div id="passcodeErr" class="err"></div>
-  </div>
-
-  <!-- Main App -->
-  <div id="app" class="hide">
-    <header>
-      <div>
+  <div class="container">
+    <div class="header">
+      <div class="title">
         <h1>NBR Enclave</h1>
-        <div class="sub">Boduppal, Hyderabad • 16 Flats</div>
+        <p>Boduppal, Hyderabad • 16 Flats</p>
       </div>
-      <button id="adminBtn" class="btn-admin" onclick="openAuthModal()">Admin Login</button>
-    </header>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button id="adminLoginBtn" class="btn btn-amber" onclick="openLoginModal()">Admin Login</button>
+        <button id="adminSettingsBtn" class="btn btn-dark hidden" onclick="openModal('settingsModal')">⚙️</button>
+        <button id="logoutBtn" class="btn btn-red hidden" onclick="logout()">Logout</button>
+      </div>
+    </div>
 
-    <!-- Monthly Summary -->
+    <div id="roleBanner" class="card hidden" style="padding:8px 12px;font-size:12px;color:#86efac;border-color:#166534;background:#052e16;"></div>
+
     <div class="card">
-      <h2>Monthly Summary</h2>
-      <div class="pill">
-        Common: ₹<span id="commonAmtTxt">0</span>/flat
-        <button id="editCommonBtn" class="btn sm hide" onclick="editCommonAmount()">Edit</button>
+      <h2 style="font-size:15px;">Monthly Summary</h2>
+      <div class="pill-row">
+        <span class="pill">Common: ₹<span id="commonAmountText">2300</span> /flat</span>
+        <button id="editCommonBtn" class="btn btn-dark hidden" style="padding:3px 9px;font-size:12px;color:#38bdf8;border-color:#38bdf8;" onclick="editCommonAmount()">✏️ Edit</button>
       </div>
-      <div class="summary-grid">
-        <div class="stat income">
-          <small>Total Income</small>
-          <strong id="sumIncome">₹0</strong>
+      <div class="stats">
+        <div class="stat">
+          <div class="label">Total Income</div>
+          <div class="val green" id="totalIncome">₹0</div>
         </div>
-        <div class="stat expense" onclick="openLedgerModal()" title="Tap to view/add expenses">
-          <small>Expenditure ▸</small>
-          <strong id="sumExpense">₹0</strong>
+        <div class="stat">
+          <div class="label">Expenditure</div>
+          <div class="val red" id="totalExpense">₹0</div>
         </div>
-        <div class="stat balance">
-          <small>Balance</small>
-          <strong id="sumBalance">₹0</strong>
+        <div class="stat">
+          <div class="label">Balance</div>
+          <div class="val blue" id="balance">₹0</div>
         </div>
       </div>
     </div>
 
-    <!-- Clean Icon Buttons -->
-    <div class="action-row">
-      <button class="tile-btn" onclick="openLedgerModal()">
+    <div class="quick-grid">
+      <button class="quick-btn" onclick="openModal('ledgerModal')">
         💰 Income & Expenses
-        <span id="ledgerCountTxt">Tap to view details</span>
+        <small id="ledgerCount">0 entries • Tap to view</small>
       </button>
-      <button class="tile-btn" onclick="openNoticesModal()">
+      <button class="quick-btn" onclick="openModal('noticesModal')">
         📢 Notices & Docs
-        <span id="noticeCountTxt">Tap to view updates</span>
+        <small id="noticeCount">0 notices • Tap to view</small>
       </button>
     </div>
 
-    <!-- 16 Flats Grid -->
     <div class="card">
-      <h2>Maintenance Status (16 Flats) <span id="pendingCount" style="font-size:12px;color:var(--red);"></span></h2>
-      <p class="hint">ఏదైనా ఫ్లాట్ నంబర్ మీద నొక్కి వివరాలు (పేరు, కట్టిన తేదీ, అదనపు మొత్తం, బాకీ) చూడండి.</p>
-      <div id="flatsGrid" class="grid"></div>
-    </div>
-
-    <!-- Admin Controls (only visible to Admin) -->
-    <div id="adminSettingsCard" class="card hide">
-      <h2>Admin Settings</h2>
-      <label>Treasurer Gmail (leave blank to revoke access)</label>
-      <input id="treasurerEmailInput" type="email" placeholder="treasurer@gmail.com" />
-      <button class="btn" onclick="saveTreasurer()">Save / Replace Treasurer</button>
-      <label>Resident View Passcode</label>
-      <input id="newPasscodeInput" type="text" placeholder="e.g. NBR2026" />
-      <button class="btn" onclick="savePasscode()">Update Passcode</button>
-    </div>
-  </div>
-</div>
-
-<!-- Flat Modal -->
-<div id="flatModal" class="modal-bg" onclick="if(event.target===this)closeModal('flatModal')">
-  <div class="modal">
-    <h3>Flat <span id="fmTitle"></span> <button class="close" onclick="closeModal('flatModal')">✕</button></h3>
-    <div id="fmView"></div>
-    <div id="fmEdit" class="hide">
-      <label>Owner / Resident Name</label>
-      <input id="fmName" type="text" />
-      <label>This Month Status</label>
-      <select id="fmStatus">
-        <option value="PAID">PAID</option>
-        <option value="PENDING">PENDING</option>
-      </select>
-      <label>Paid Date</label>
-      <input id="fmPaidDate" type="text" placeholder="e.g. 05 Dec 2026" />
-      <label>Extra Amount Paid (₹)</label>
-      <input id="fmExtra" type="number" />
-      <label>Extra Reason</label>
-      <input id="fmExtraReason" type="text" />
-      <label>Old Pending Due (₹)</label>
-      <input id="fmOldDue" type="number" />
-      <button class="btn" onclick="saveFlat()">Save Flat</button>
-    </div>
-  </div>
-</div>
-
-<!-- Expenditure / Ledger Modal -->
-<div id="ledgerModal" class="modal-bg" onclick="if(event.target===this)closeModal('ledgerModal')">
-  <div class="modal">
-    <h3>Income & Expenditure <button class="close" onclick="closeModal('ledgerModal')">✕</button></h3>
-    <div id="ledgerAddBox" class="hide" style="margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:12px;">
-      <select id="ledType">
-        <option value="expense">Expense (-)</option>
-        <option value="income">Income (+)</option>
-      </select>
-      <label>Amount (₹)</label>
-      <input id="ledAmount" type="number" placeholder="Amount" />
-      <label>Place / Shop</label>
-      <input id="ledPlace" type="text" placeholder="e.g. Hardware shop, Boduppal" />
-      <label>Reason</label>
-      <input id="ledReason" type="text" placeholder="e.g. Electricity bill, Water motor" />
-      <label>Signed Bill Photo or PDF (optional)</label>
-      <input id="ledFile" type="file" accept="image/*,application/pdf" />
-      <button class="btn" onclick="addLedgerEntry()">Add Entry</button>
-    </div>
-    <div id="ledgerList"></div>
-  </div>
-</div>
-
-<!-- Notices Modal -->
-<div id="noticesModal" class="modal-bg" onclick="if(event.target===this)closeModal('noticesModal')">
-  <div class="modal">
-    <h3>Notices & Signed Docs <button class="close" onclick="closeModal('noticesModal')">✕</button></h3>
-    <div id="noticeAddBox" class="hide" style="margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:12px;">
-      <textarea id="noticeText" rows="3" placeholder="Write a new notice for residents..."></textarea>
-      <label>Signed Notice Photo or PDF (optional)</label>
-      <input id="noticeFile" type="file" accept="image/*,application/pdf" />
-      <button class="btn" onclick="addNoticeEntry()">Post Notice</button>
-    </div>
-    <div id="noticesList"></div>
-  </div>
-</div>
-
-<!-- Email OTP Auth Modal -->
-<div id="authModal" class="modal-bg" onclick="if(event.target===this)closeModal('authModal')">
-  <div class="modal">
-    <h3>Admin / Treasurer Login <button class="close" onclick="closeModal('authModal')">✕</button></h3>
-    <div id="authLoggedIn" class="hide">
-      <p class="hint">Logged in as <strong id="authRoleTxt"></strong> (<span id="authEmailTxt"></span>)</p>
-      <button class="btn red" onclick="logout()">Logout</button>
-    </div>
-    <div id="authForm">
-      <label>Authorized Gmail Address</label>
-      <input id="otpEmail" type="email" placeholder="your@gmail.com" />
-      <button class="btn" onclick="requestOtp()">Send OTP to Email</button>
-      <div id="otpVerifyBox" class="hide">
-        <label>Enter 6-digit OTP</label>
-        <input id="otpCode" type="number" placeholder="123456" />
-        <button class="btn" onclick="verifyOtp()">Verify & Login</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="font-size:15px;">Monthly Status (16 Flats)</h2>
+        <span style="font-size:11px;color:var(--muted);">Tap flat for details</span>
       </div>
-      <div id="authMsg" class="hint" style="margin-top:8px;"></div>
+      <div class="flats-grid" id="flatsGrid"></div>
     </div>
   </div>
-</div>
 
-<script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbx5ru5LoYeZRwUxT2OVvczHVMixt2JbcbVGwZNmAs4uLkbpHukKjGM5al-uVb-TKCOF/exec';
-
-let state = {
-  passcode: localStorage.getItem('nbr_passcode') || '',
-  token: localStorage.getItem('nbr_token') || '',
-  role: localStorage.getItem('nbr_role') || '',
-  email: localStorage.getItem('nbr_email') || '',
-  data: null,
-  activeFlat: null
-};
-
-async function api(payload) {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ ...payload, passcode: state.passcode, token: state.token })
-  });
-  return res.json();
-}
-
-function fileToBase64(inputEl) {
-  return new Promise((resolve) => {
-    const file = inputEl.files && inputEl.files[0];
-    if (!file) return resolve(null);
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64 = reader.result.split(',')[1];
-      resolve({ base64, mimeType: file.type, name: file.name });
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-async function loadData() {
-  const res = await api({ action: 'getData' });
-  if (!res.ok) {
-    if (res.error === 'INVALID_PASSCODE') {
-      document.getElementById('app').classList.add('hide');
-      document.getElementById('lockScreen').classList.remove('hide');
-      if (state.passcode) document.getElementById('passcodeErr').textContent = 'Invalid passcode. Try again.';
-      return;
-    }
-    alert(res.error || 'Failed to load data');
-    return;
-  }
-  state.data = res;
-  document.getElementById('lockScreen').classList.add('hide');
-  document.getElementById('app').classList.remove('hide');
-  render();
-}
-
-async function submitPasscode() {
-  state.passcode = document.getElementById('passcodeInput').value.trim();
-  localStorage.setItem('nbr_passcode', state.passcode);
-  document.getElementById('passcodeErr').textContent = '';
-  await loadData();
-}
-
-function render() {
-  const d = state.data;
-  if (!d) return;
-  const isEditor = !!state.token && (state.role === 'admin' || state.role === 'treasurer');
-  const isAdmin = state.role === 'admin' && !!state.token;
-
-  // Admin Button & Controls
-  const adminBtn = document.getElementById('adminBtn');
-  if (isEditor) {
-    adminBtn.textContent = state.role.toUpperCase() + ' ON';
-    adminBtn.classList.add('on');
-  } else {
-    adminBtn.textContent = 'Admin Login';
-    adminBtn.classList.remove('on');
-  }
-  document.getElementById('editCommonBtn').classList.toggle('hide', !isEditor);
-  document.getElementById('ledgerAddBox').classList.toggle('hide', !isEditor);
-  document.getElementById('noticeAddBox').classList.toggle('hide', !isEditor);
-  document.getElementById('adminSettingsCard').classList.toggle('hide', !isAdmin);
-  if (isAdmin) {
-    document.getElementById('treasurerEmailInput').value = d.treasurerEmail || '';
-    document.getElementById('newPasscodeInput').value = d.residentPasscode || '';
-  }
-
-  // ===== Auto-calculated Monthly Summary =====
-  let flatIncome = 0;
-  let pendingOrDueCount = 0;
-  d.flats.forEach(f => {
-    if (f.status === 'PAID') flatIncome += Number(d.commonAmount) || 0;
-    flatIncome += Number(f.extraAmount) || 0;
-    if (f.status !== 'PAID' || Number(f.oldDue) > 0) pendingOrDueCount++;
-  });
-
-  let manualIncome = 0;
-  let totalExpense = 0;
-  d.ledger.forEach(item => {
-    if (item.type === 'income') manualIncome += Number(item.amount) || 0;
-    else totalExpense += Number(item.amount) || 0;
-  });
-
-  const totalIncome = flatIncome + manualIncome;
-  const balance = totalIncome - totalExpense;
-
-  document.getElementById('commonAmtTxt').textContent = d.commonAmount;
-  document.getElementById('sumIncome').textContent = '₹' + totalIncome;
-  document.getElementById('sumExpense').textContent = '₹' + totalExpense;
-  document.getElementById('sumBalance').textContent = '₹' + balance;
-  document.getElementById('ledgerCountTxt').textContent = d.ledger.length + ' entries • Tap to view';
-  document.getElementById('noticeCountTxt').textContent = d.notices.length + ' notices • Tap to view';
-  document.getElementById('pendingCount').textContent = pendingOrDueCount ? pendingOrDueCount + ' Due/Pending' : 'All Clear';
-
-  // Flats Grid
-  const grid = document.getElementById('flatsGrid');
-  grid.innerHTML = '';
-  d.flats.forEach(f => {
-    const isAlert = f.status !== 'PAID' || Number(f.oldDue) > 0;
-    const div = document.createElement('div');
-    div.className = 'flat' + (isAlert ? ' pending' : '');
-    div.innerHTML = `<div class="no">${f.flat}</div>
-      <div class="st">${f.status === 'PAID' && f.oldDue > 0 ? 'PAID + DUE' : f.status}</div>
-      ${f.oldDue > 0 ? `<div class="due">Due: ₹${f.oldDue}</div>` : ''}`;
-    div.onclick = () => openFlatModal(f);
-    grid.appendChild(div);
-  });
-
-  // Ledger List (inside modal)
-  const ll = document.getElementById('ledgerList');
-  ll.innerHTML = d.ledger.length ? '' : '<p class="hint">No entries yet.</p>';
-  d.ledger.forEach(item => {
-    const color = item.type === 'income' ? 'var(--green)' : 'var(--red)';
-    const sign = item.type === 'income' ? '+' : '-';
-    const el = document.createElement('div');
-    el.className = 'item';
-    el.innerHTML = `<div class="item-top">
-        <div><strong>${item.reason || item.place || 'Entry'}</strong><div class="hint">${item.date}${item.place ? ' • ' + item.place : ''}</div></div>
-        <div style="text-align:right;">
-          <strong style="color:${color};">${sign}₹${item.amount}</strong><br>
-          ${isEditor ? `<button class="btn red sm" onclick="deleteLedger('${item.id}')">Del</button>` : ''}
-        </div>
+  <!-- Login Modal -->
+  <div class="modal-bg" id="loginModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Admin / Treasurer Login</h3>
+        <button class="close-x" onclick="closeModal('loginModal')">×</button>
       </div>
-      ${item.fileUrl ? (item.fileType === 'image'
-        ? `<a href="${item.fileUrl}" target="_blank"><img src="${item.fileUrl}" alt="Bill" /></a>`
-        : `<a class="btn sm" style="margin-top:6px;display:inline-block;" href="${item.fileUrl}" target="_blank">📄 View PDF</a>`) : ''}`;
-    ll.appendChild(el);
-  });
-
-  // Notices List (inside modal)
-  const nl = document.getElementById('noticesList');
-  nl.innerHTML = d.notices.length ? '' : '<p class="hint">No notices yet.</p>';
-  d.notices.forEach(n => {
-    const el = document.createElement('div');
-    el.className = 'item';
-    el.innerHTML = `<div class="item-top">
-        <div class="hint">${n.date}</div>
-        ${isEditor ? `<button class="btn red sm" onclick="deleteNotice('${n.id}')">Del</button>` : ''}
+      <div id="otpStep1">
+        <label>Authorized Gmail Address</label>
+        <input type="email" id="loginEmail" placeholder="kodatisrinivas74@gmail.com" value="kodatisrinivas74@gmail.com" />
+        <button class="btn btn-blue" style="width:100%;margin-top:10px;" onclick="sendOtp()">Send OTP to Email</button>
       </div>
-      <div style="margin-top:4px;white-space:pre-wrap;">${n.text}</div>
-      ${n.fileUrl ? (n.fileType === 'image'
-        ? `<a href="${n.fileUrl}" target="_blank"><img src="${n.fileUrl}" alt="Signed Notice" /></a>`
-        : `<a class="btn sm" style="margin-top:6px;display:inline-block;" href="${n.fileUrl}" target="_blank">📄 View PDF</a>`) : ''}`;
-    nl.appendChild(el);
-  });
-}
+      <div id="otpStep2" class="hidden">
+        <label>Enter 6-Digit OTP</label>
+        <input type="text" id="otpCode" maxlength="6" placeholder="123456" />
+        <button class="btn btn-green" style="width:100%;margin-top:10px;" onclick="verifyOtp()">Verify & Login</button>
+      </div>
+      <div id="loginMsg" class="error-msg"></div>
+    </div>
+  </div>
 
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  <!-- Passcode Modal -->
+  <div class="modal-bg" id="passcodeModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Resident View Passcode</h3>
+      </div>
+      <label>Enter apartment passcode to view</label>
+      <input type="password" id="passcodeInput" placeholder="Enter passcode" />
+      <button class="btn btn-blue" style="width:100%;margin-top:10px;" onclick="submitPasscode()">Enter</button>
+      <div id="passcodeMsg" class="error-msg"></div>
+    </div>
+  </div>
 
-function openFlatModal(f) {
-  state.activeFlat = f;
-  document.getElementById('fmTitle').textContent = f.flat;
-  const isEditor = !!state.token && (state.role === 'admin' || state.role === 'treasurer');
-  document.getElementById('fmView').innerHTML = `
-    <div class="item">
-      <div><strong>Name:</strong> ${f.name || '-'}</div>
-      <div><strong>This Month Maintenance:</strong> ${f.status} (${f.status === 'PAID' ? '₹' + state.data.commonAmount : '₹0'})</div>
-      <div><strong>Paid Date:</strong> ${f.paidDate || '-'}</div>
-      <div><strong>Extra Paid:</strong> ₹${f.extraAmount || 0} ${f.extraReason ? '(' + f.extraReason + ')' : ''}</div>
-      <div style="color:${f.oldDue > 0 ? 'var(--red)' : 'inherit'};"><strong>Old Pending Due:</strong> ₹${f.oldDue || 0}</div>
-    </div>`;
-  document.getElementById('fmEdit').classList.toggle('hide', !isEditor);
-  if (isEditor) {
-    document.getElementById('fmName').value = f.name || '';
-    document.getElementById('fmStatus').value = f.status || 'PAID';
-    document.getElementById('fmPaidDate').value = f.paidDate || '';
-    document.getElementById('fmExtra').value = f.extraAmount || 0;
-    document.getElementById('fmExtraReason').value = f.extraReason || '';
-    document.getElementById('fmOldDue').value = f.oldDue || 0;
-  }
-  openModal('flatModal');
-}
+  <!-- Flat Modal -->
+  <div class="modal-bg" id="flatModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="flatModalTitle">Flat Details</h3>
+        <button class="close-x" onclick="closeModal('flatModal')">×</button>
+      </div>
+      <div id="flatReadOnly"></div>
+      <div id="flatEditForm" class="hidden">
+        <label>Status</label>
+        <select id="fStatus">
+          <option value="PAID">PAID</option>
+          <option value="PENDING">PENDING</option>
+        </select>
+        <label>Paid Amount (₹)</label>
+        <input type="number" id="fPaidAmount" />
+        <label>Paid Date</label>
+        <input type="date" id="fPaidDate" />
+        <label>Due Amount (₹)</label>
+        <input type="number" id="fDueAmount" />
+        <label>Extra Amount (₹)</label>
+        <input type="number" id="fExtraAmount" />
+        <label>Extra Reason</label>
+        <input type="text" id="fExtraReason" placeholder="e.g. Motor repair" />
+        <button class="btn btn-blue" style="width:100%;margin-top:12px;" onclick="saveFlat()">Save Flat</button>
+      </div>
+    </div>
+  </div>
 
-function openLedgerModal() { openModal('ledgerModal'); }
-function openNoticesModal() { openModal('noticesModal'); }
-function openAuthModal() {
-  const loggedIn = !!state.token;
-  document.getElementById('authLoggedIn').classList.toggle('hide', !loggedIn);
-  document.getElementById('authForm').classList.toggle('hide', loggedIn);
-  document.getElementById('authRoleTxt').textContent = state.role.toUpperCase();
-  document.getElementById('authEmailTxt').textContent = state.email;
-  openModal('authModal');
-}
+  <!-- Ledger Modal -->
+  <div class="modal-bg" id="ledgerModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Income & Expenses</h3>
+        <button class="close-x" onclick="closeModal('ledgerModal')">×</button>
+      </div>
+      <div id="ledgerAddBox" class="hidden" style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <select id="lType">
+          <option value="INCOME">INCOME</option>
+          <option value="EXPENSE">EXPENSE</option>
+        </select>
+        <label>Reason</label>
+        <input type="text" id="lReason" placeholder="e.g. Electricity bill" />
+        <label>Amount (₹)</label>
+        <input type="number" id="lAmount" />
+        <button class="btn btn-blue" style="width:100%;margin-top:8px;" onclick="addLedger()">Add Entry</button>
+      </div>
+      <div id="ledgerList"></div>
+    </div>
+  </div>
 
-async function handleWriteResult(res) {
-  if (!res.ok) {
-    if (res.error === 'SESSION_EXPIRED') {
-      logout();
-      alert('Session expired. Please login again.');
-      return;
-    }
-    alert(res.error || 'Action failed');
-    return;
-  }
-  state.data = res;
-  render();
-}
+  <!-- Notices Modal -->
+  <div class="modal-bg" id="noticesModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Notices & Docs</h3>
+        <button class="close-x" onclick="closeModal('noticesModal')">×</button>
+      </div>
+      <div id="noticeAddBox" class="hidden" style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <label>Notice Text</label>
+        <textarea id="nText" rows="2" placeholder="Write notice..."></textarea>
+        <label>Attach Image or PDF (optional)</label>
+        <input type="file" id="nFile" accept="image/*,.pdf" />
+        <button class="btn btn-blue" style="width:100%;margin-top:8px;" onclick="addNotice()">Post Notice</button>
+      </div>
+      <div id="noticeList"></div>
+    </div>
+  </div>
 
-async function saveFlat() {
-  const res = await api({
-    action: 'updateFlat',
-    flat: state.activeFlat.flat,
-    name: document.getElementById('fmName').value.trim(),
-    status: document.getElementById('fmStatus').value,
-    paidDate: document.getElementById('fmPaidDate').value.trim(),
-    extraAmount: document.getElementById('fmExtra').value,
-    extraReason: document.getElementById('fmExtraReason').value.trim(),
-    oldDue: document.getElementById('fmOldDue').value
-  });
-  await handleWriteResult(res);
-  closeModal('flatModal');
-}
-
-async function editCommonAmount() {
-  const val = prompt('Enter monthly common maintenance amount (₹):', state.data.commonAmount);
-  if (val === null) return;
-  const res = await api({ action: 'updateCommonAmount', amount: Number(val) });
-  await handleWriteResult(res);
-}
-
-async function addLedgerEntry() {
-  const file = await fileToBase64(document.getElementById('ledFile'));
-  const res = await api({
-    action: 'addLedger',
-    type: document.getElementById('ledType').value,
-    amount: document.getElementById('ledAmount').value,
-    place: document.getElementById('ledPlace').value.trim(),
-    reason: document.getElementById('ledReason').value.trim(),
-    file
-  });
-  document.getElementById('ledAmount').value = '';
-  document.getElementById('ledPlace').value = '';
-  document.getElementById('ledReason').value = '';
-  document.getElementById('ledFile').value = '';
-  await handleWriteResult(res);
-}
-
-async function deleteLedger(id) {
-  if (!confirm('Delete this entry?')) return;
-  await handleWriteResult(await api({ action: 'deleteLedger', id }));
-}
-
-async function addNoticeEntry() {
-  const file = await fileToBase64(document.getElementById('noticeFile'));
-  const res = await api({
-    action: 'addNotice',
-    text: document.getElementById('noticeText').value.trim(),
-    file
-  });
-  document.getElementById('noticeText').value = '';
-  document.getElementById('noticeFile').value = '';
-  await handleWriteResult(res);
-}
-
-async function deleteNotice(id) {
-  if (!confirm('Delete this notice?')) return;
-  await handleWriteResult(await api({ action: 'deleteNotice', id }));
-}
-
-async function requestOtp() {
-  const email = document.getElementById('otpEmail').value.trim();
-  const msg = document.getElementById('authMsg');
-  msg.textContent = 'Sending OTP...';
-  const res = await api({ action: 'requestOtp', email });
-  if (!res.ok) { msg.textContent = res.error; return; }
-  msg.textContent = res.message;
-  document.getElementById('otpVerifyBox').classList.remove('hide');
-}
-
-async function verifyOtp() {
-  const email = document.getElementById('otpEmail').value.trim();
-  const otp = document.getElementById('otpCode').value.trim();
-  const msg = document.getElementById('authMsg');
-  const res = await api({ action: 'verifyOtp', email, otp });
-  if (!res.ok) { msg.textContent = res.error; return; }
-  state.token = res.token;
-  state.role = res.role;
-  state.email = res.email;
-  localStorage.setItem('nbr_token', res.token);
-  localStorage.setItem('nbr_role', res.role);
-  localStorage.setItem('nbr_email', res.email);
-  closeModal('authModal');
-  await loadData();
-}
-
-function logout() {
-  state.token = ''; state.role = ''; state.email = '';
-  localStorage.removeItem('nbr_token');
-  localStorage.removeItem('nbr_role');
-  localStorage.removeItem('nbr_email');
-  closeModal('authModal');
-  render();
-}
-
-async function saveTreasurer() {
-  const res = await api({ action: 'updateTreasurer', treasurerEmail: document.getElementById('treasurerEmailInput').value.trim() });
-  await handleWriteResult(res);
-  alert('Treasurer email updated.');
-}
-
-async function savePasscode() {
-  const val = document.getElementById('newPasscodeInput').value.trim();
-  if (!val) return alert('Passcode cannot be empty.');
-  const res = await api({ action: 'updatePasscode', passcode: val });
-  if (res.ok) {
-    state.passcode = val;
-    localStorage.setItem('nbr_passcode', val);
-  }
-  await handleWriteResult(res);
-  alert('Resident View Passcode updated.');
-}
-
-loadData();
-</script>
-</body>
-</html>
+  <!-- Admin Settings Modal -->
+  <div class="modal-bg" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Admin Settings</h3>
+        <button class="close-x" onclick="closeModal('settingsModal')">×</button>
+      </div>
+      <label>Treasurer Gmail</label>
+      <input type="
