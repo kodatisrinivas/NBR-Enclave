@@ -286,13 +286,14 @@
     }
 
     function submitPasscode() {
-      const val = document.getElementById('passcodeInput').value.trim();
-      if (!val) return;
-      residentPasscode = val;
-      localStorage.setItem('nbr_passcode', val);
-      closeModal('passcodeModal');
-      loadData();
-    }
+  const val = document.getElementById('passcodeInput').value.trim();
+  if (!val) return;
+  residentPasscode = val;
+  localStorage.setItem('nbr_passcode', val);
+  document.getElementById('passcodeMsg').textContent = '';
+  closeModal('passcodeModal');
+  loadData();
+}
 
     function renderData(d) {
       const isAuth = Boolean(d.role === 'admin' || d.role === 'treasurer');
